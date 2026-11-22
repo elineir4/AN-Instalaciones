@@ -223,7 +223,7 @@ public class ReservaController : ControllerBase
 
     // POST api/Reservas/5/convertir-trabajo
     [HttpPost("{id:int}/convertir-trabajo")]
-    public async Task<ActionResult<object>> ConvertirATrabajo(int id, [FromBody] ConvertirReservaATrabajoDTO dto)
+    public async Task<ActionResult<object>> ConvertirATrabajo(int id, ConvertirReservaATrabajoDTO dto)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
