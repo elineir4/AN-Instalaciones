@@ -11,8 +11,32 @@
     <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["Proyecto2026.Server.styles.css"]" />
+    <link rel="stylesheet" href="@Assets["dark-theme.css"]" />
     <ImportMap />
     <link rel="icon" type="image/png" href="@Assets["favicon.png"]" />
+    <script>
+        (function () {
+            function applyTheme(theme) {
+                var isDark = theme === 'dark';
+                document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-bs-theme', isDark ? 'dark' : 'light');
+                return isDark;
+            }
+            var saved = null;
+            try { saved = localStorage.getItem('an-theme'); } catch (e) { }
+            applyTheme(saved === 'dark' ? 'dark' : 'light');
+            window.anTheme = {
+                isDark: function () {
+                    return document.documentElement.getAttribute('data-theme') === 'dark';
+                },
+                toggle: function () {
+                    var next = this.isDark() ? 'light' : 'dark';
+                    try { localStorage.setItem('an-theme', next); } catch (e) { }
+                    return applyTheme(next);
+                }
+            };
+        })();
+    </script>
     <HeadOutlet @rendermode="InteractiveWebAssembly" />
 </head>
 

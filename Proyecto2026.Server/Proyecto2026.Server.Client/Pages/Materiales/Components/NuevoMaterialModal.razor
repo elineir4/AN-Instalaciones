@@ -65,7 +65,7 @@
                             <option value="0">Seleccionar trabajo...</option>
                             @foreach (var t in Trabajos)
                             {
-                                <option value="@t.Id">#TRB-@t.Id · @t.NombreObra (@t.NombreClienteCompleto)</option>
+                                <option value="@t.Id">@t.NombreObra (@t.NombreClienteCompleto)</option>
                             }
                         </select>
                         @if (errorTrabajo != null)

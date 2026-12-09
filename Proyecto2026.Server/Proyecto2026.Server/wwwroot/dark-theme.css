@@ -1,0 +1,740 @@
+/* ==========================================================================
+   Modo Oscuro Global — AN Instalaciones (cobertura completa de las 8 pantallas)
+   Cargado DESPUÉS de Proyecto2026.Server.styles.css.
+   En modo claro (sin data-theme="dark") no altera absolutamente nada.
+   ========================================================================== */
+
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+    background-color: #0b1220;
+    color: #e2e8f0;
+    --content-bg: #0b1220;
+    --card-bg: #111c30;
+    --border-color: #1e3050;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --sidebar-bg: #060e1c;
+    --sidebar-active-bg: #11223d;
+}
+
+/* ==========================================================================
+   1. Layout principal y contenedores de todas las pantallas
+   ========================================================================== */
+html[data-theme="dark"] .page,
+html[data-theme="dark"] .main-content,
+html[data-theme="dark"] .content,
+html[data-theme="dark"] .home-container,
+html[data-theme="dark"] .clientes-container,
+html[data-theme="dark"] .pagos-container,
+html[data-theme="dark"] .empleados-container,
+html[data-theme="dark"] .mat-page,
+html[data-theme="dark"] .pe-page,
+html[data-theme="dark"] .res-page,
+html[data-theme="dark"] .trb-page {
+    background-color: #0b1220 !important;
+    color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .topbar {
+    background-color: rgba(11, 18, 32, 0.94) !important;
+    border-bottom: 1px solid #1e3050 !important;
+}
+
+html[data-theme="dark"] .search-box {
+    background-color: #162338 !important;
+    border: 1px solid #243757 !important;
+}
+
+html[data-theme="dark"] .search-box:focus-within {
+    background-color: #1b2b45 !important;
+    box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25) !important;
+}
+
+html[data-theme="dark"] .search-input {
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .search-icon {
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .user-name {
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .topbar-divider {
+    background-color: #1e3050 !important;
+}
+
+html[data-theme="dark"] .logout-btn {
+    background-color: #162338 !important;
+    border-color: #243757 !important;
+    color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .logout-btn:hover {
+    background-color: rgba(220, 38, 38, 0.16) !important;
+    border-color: rgba(248, 113, 113, 0.45) !important;
+    color: #fca5a5 !important;
+}
+
+/* ==========================================================================
+   2. Tarjetas, KPIs, paneles, toolbars, footers y contenedores de tabla
+   ========================================================================== */
+html[data-theme="dark"] .card-custom,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .resumen-card,
+html[data-theme="dark"] .mat-kpi-card,
+html[data-theme="dark"] .mat-table-card,
+html[data-theme="dark"] .mat-error-card,
+html[data-theme="dark"] .pe-kpi-card,
+html[data-theme="dark"] .pe-table-card,
+html[data-theme="dark"] .pe-filters-card,
+html[data-theme="dark"] .pe-error-card,
+html[data-theme="dark"] .pe2-kpi-card,
+html[data-theme="dark"] .pe2-table-card,
+html[data-theme="dark"] .res-filter-card,
+html[data-theme="dark"] .res-table-card,
+html[data-theme="dark"] .res-error-card,
+html[data-theme="dark"] .trb-kpi-card,
+html[data-theme="dark"] .trb-filter-card,
+html[data-theme="dark"] .trb-table-card,
+html[data-theme="dark"] .trb-error-card,
+html[data-theme="dark"] .toast-custom,
+html[data-theme="dark"] .bg-white {
+    background-color: #111c30 !important;
+    border-color: #1e3050 !important;
+    color: #e2e8f0 !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-theme="dark"] .filtros-container,
+html[data-theme="dark"] .panel-header,
+html[data-theme="dark"] .card-header,
+html[data-theme="dark"] .mat-toolbar,
+html[data-theme="dark"] .pe2-toolbar {
+    background-color: #111c30 !important;
+    border-bottom: 1px solid #1e3050 !important;
+    color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .panel-footer,
+html[data-theme="dark"] .card-footer,
+html[data-theme="dark"] .pe-table-footer,
+html[data-theme="dark"] .pe2-footer,
+html[data-theme="dark"] .bg-light {
+    background-color: #0e1728 !important;
+    border-color: #1e3050 !important;
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .header-card {
+    border-left-color: #3b82f6 !important;
+}
+
+html[data-theme="dark"] .border-top,
+html[data-theme="dark"] .border-bottom {
+    border-color: #1e3050 !important;
+}
+
+/* ==========================================================================
+   3. Textos principales (títulos, nombres, montos) y secundarios
+   ========================================================================== */
+html[data-theme="dark"] .header-title,
+html[data-theme="dark"] .panel-title,
+html[data-theme="dark"] .resumen-valor:not(.valor-debt),
+html[data-theme="dark"] .client-name,
+html[data-theme="dark"] .cliente-nombre,
+html[data-theme="dark"] .col-saldo,
+html[data-theme="dark"] .turn-client,
+html[data-theme="dark"] .turn-datetime,
+html[data-theme="dark"] .chip-monto,
+html[data-theme="dark"] .mat-title,
+html[data-theme="dark"] .mat-kpi-value,
+html[data-theme="dark"] .mat-nombre,
+html[data-theme="dark"] .mat-total-val,
+html[data-theme="dark"] .mat-cliente,
+html[data-theme="dark"] .mat-modal-title,
+html[data-theme="dark"] .mat-label,
+html[data-theme="dark"] .pe-title,
+html[data-theme="dark"] .pe-kpi-value:not(.pe-text-error):not(.pe-text-success),
+html[data-theme="dark"] .pe-emp-name,
+html[data-theme="dark"] .pe-salary-amount,
+html[data-theme="dark"] .pe-last-payment-date,
+html[data-theme="dark"] .pe-label,
+html[data-theme="dark"] .pe-operario-name,
+html[data-theme="dark"] .pe-amount-input,
+html[data-theme="dark"] .pe-recibo-label,
+html[data-theme="dark"] .pe2-title,
+html[data-theme="dark"] .pe2-kpi-value,
+html[data-theme="dark"] .pe2-emp-name,
+html[data-theme="dark"] .pe2-amount-cell,
+html[data-theme="dark"] .pe2-recibo-val,
+html[data-theme="dark"] .res-title,
+html[data-theme="dark"] .res-cliente-name,
+html[data-theme="dark"] .res-fecha-row,
+html[data-theme="dark"] .res-modal-title,
+html[data-theme="dark"] .res-label,
+html[data-theme="dark"] .trb-title,
+html[data-theme="dark"] .trb-kpi-value,
+html[data-theme="dark"] .trb-obra-name,
+html[data-theme="dark"] .trb-cliente-name,
+html[data-theme="dark"] .trb-monto,
+html[data-theme="dark"] .trb-fecha-main,
+html[data-theme="dark"] .trb-plano-name,
+html[data-theme="dark"] .trb-modal-title,
+html[data-theme="dark"] .trb-label,
+html[data-theme="dark"] .trb-file-name,
+html[data-theme="dark"] .text-dark {
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .mat-precio-unit,
+html[data-theme="dark"] .mat-fecha,
+html[data-theme="dark"] .pe2-date-cell,
+html[data-theme="dark"] .pe2-table {
+    color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .header-subtitle,
+html[data-theme="dark"] .resumen-titulo,
+html[data-theme="dark"] .resumen-subtitulo,
+html[data-theme="dark"] .client-sub,
+html[data-theme="dark"] .cliente-contacto,
+html[data-theme="dark"] .contacto-email,
+html[data-theme="dark"] .turn-desc,
+html[data-theme="dark"] .empty-state,
+html[data-theme="dark"] .mat-subtitle,
+html[data-theme="dark"] .mat-kpi-label,
+html[data-theme="dark"] .mat-kpi-unit,
+html[data-theme="dark"] .mat-filter-label,
+html[data-theme="dark"] .mat-search-icon,
+html[data-theme="dark"] .mat-modal-subtitle,
+html[data-theme="dark"] .pe-subtitle,
+html[data-theme="dark"] .pe-kpi-label,
+html[data-theme="dark"] .pe-kpi-fraction,
+html[data-theme="dark"] .pe-kpi-foot,
+html[data-theme="dark"] .pe-emp-sub,
+html[data-theme="dark"] .pe-summary-label,
+html[data-theme="dark"] .pe-footer-info,
+html[data-theme="dark"] .pe-help-text,
+html[data-theme="dark"] .pe-amount-prefix,
+html[data-theme="dark"] .pe-amount-suffix,
+html[data-theme="dark"] .pe2-subtitle,
+html[data-theme="dark"] .pe2-kpi-label,
+html[data-theme="dark"] .pe2-kpi-unit,
+html[data-theme="dark"] .pe2-emp-sub,
+html[data-theme="dark"] .pe2-filter-label,
+html[data-theme="dark"] .pe2-recibo-key,
+html[data-theme="dark"] .res-subtitle,
+html[data-theme="dark"] .res-cliente-tel,
+html[data-theme="dark"] .res-fecha-sub,
+html[data-theme="dark"] .res-quick-label,
+html[data-theme="dark"] .res-total-info,
+html[data-theme="dark"] .res-search-icon,
+html[data-theme="dark"] .res-modal-subtitle,
+html[data-theme="dark"] .trb-subtitle,
+html[data-theme="dark"] .trb-kpi-label,
+html[data-theme="dark"] .trb-kpi-unit,
+html[data-theme="dark"] .trb-obra-sub,
+html[data-theme="dark"] .trb-cliente-sub,
+html[data-theme="dark"] .trb-fecha-sub,
+html[data-theme="dark"] .trb-plano-ext,
+html[data-theme="dark"] .trb-search-icon,
+html[data-theme="dark"] .trb-modal-subtitle,
+html[data-theme="dark"] .trb-file-size,
+html[data-theme="dark"] .text-muted,
+html[data-theme="dark"] .text-secondary {
+    color: #94a3b8 !important;
+}
+
+/* Acentos de texto (azul / verde / rojo) legibles sobre fondo oscuro */
+html[data-theme="dark"] .contacto-telefono,
+html[data-theme="dark"] .link-all,
+html[data-theme="dark"] .header-icon-info,
+html[data-theme="dark"] .turn-datetime .material-symbols-outlined,
+html[data-theme="dark"] .res-fecha-icon,
+html[data-theme="dark"] .trb-foot-blue,
+html[data-theme="dark"] .trb-pago-restante,
+html[data-theme="dark"] .trb-plano-icon,
+html[data-theme="dark"] .trb-plano-action,
+html[data-theme="dark"] .trb-file-icon,
+html[data-theme="dark"] .pe-btn-link {
+    color: #60a5fa !important;
+}
+
+html[data-theme="dark"] .link-all:hover,
+html[data-theme="dark"] .trb-plano-trigger:hover .trb-plano-name {
+    color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .pe-text-success,
+html[data-theme="dark"] .pe2-recibo-amount,
+html[data-theme="dark"] .trb-foot-emerald,
+html[data-theme="dark"] .trb-pago-saldado,
+html[data-theme="dark"] .ver-detalle-hint,
+html[data-theme="dark"] .cobro-monto-positivo,
+html[data-theme="dark"] .resumen-monto-abonado {
+    color: #4ade80 !important;
+}
+
+html[data-theme="dark"] .pe-text-error,
+html[data-theme="dark"] .pe-summary-count,
+html[data-theme="dark"] .pe-pending-sub,
+html[data-theme="dark"] .pe-operario-saldo,
+html[data-theme="dark"] .resumen-valor.valor-debt,
+html[data-theme="dark"] .header-icon-debt,
+html[data-theme="dark"] .resumen-monto-deuda,
+html[data-theme="dark"] .ver-detalle-debt-hint,
+html[data-theme="dark"] .deuda-monto-negativo {
+    color: #f87171 !important;
+}
+
+/* ==========================================================================
+   4. Tablas (todas las tablas del sistema)
+   ========================================================================== */
+html[data-theme="dark"] table,
+html[data-theme="dark"] .table {
+    --bs-table-bg: #111c30;
+    --bs-table-color: #e2e8f0;
+    --bs-table-border-color: #1e3050;
+    --bs-table-hover-bg: #162338;
+    --bs-table-hover-color: #f1f5f9;
+    --bs-table-striped-bg: #0f192b;
+    color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] table thead,
+html[data-theme="dark"] table thead tr,
+html[data-theme="dark"] table thead th,
+html[data-theme="dark"] .table thead th,
+html[data-theme="dark"] .clientes-thead th,
+html[data-theme="dark"] .saldos-thead th,
+html[data-theme="dark"] .mat-thead th,
+html[data-theme="dark"] .res-thead th,
+html[data-theme="dark"] .trb-thead th,
+html[data-theme="dark"] .pe-table thead tr,
+html[data-theme="dark"] .pe-table thead th,
+html[data-theme="dark"] .pe2-table thead,
+html[data-theme="dark"] .pe2-table thead th {
+    background-color: #162338 !important;
+    color: #94a3b8 !important;
+    border-bottom: 1px solid #243757 !important;
+    border-top-color: #1e3050 !important;
+}
+
+html[data-theme="dark"] table tbody tr,
+html[data-theme="dark"] table tbody td,
+html[data-theme="dark"] .table tbody td,
+html[data-theme="dark"] .cliente-row td,
+html[data-theme="dark"] .saldo-row td,
+html[data-theme="dark"] .mat-row td,
+html[data-theme="dark"] .res-row td,
+html[data-theme="dark"] .trb-row td,
+html[data-theme="dark"] .pe-row td,
+html[data-theme="dark"] .pe2-row td {
+    background-color: #111c30 !important;
+    color: #e2e8f0 !important;
+    border-bottom-color: #1e3050 !important;
+}
+
+html[data-theme="dark"] table tbody tr:hover td,
+html[data-theme="dark"] .cliente-row:hover td,
+html[data-theme="dark"] .saldo-row:hover td,
+html[data-theme="dark"] .mat-row:hover td,
+html[data-theme="dark"] .res-row:hover td,
+html[data-theme="dark"] .trb-row:hover td,
+html[data-theme="dark"] .pe-row:hover,
+html[data-theme="dark"] .pe-row:hover td,
+html[data-theme="dark"] .pe2-row:hover,
+html[data-theme="dark"] .pe2-row:hover td {
+    background-color: #162338 !important;
+}
+
+/* ==========================================================================
+   5. Chips, badges, pills de obra, medio de pago, estado y cantidad
+   ========================================================================== */
+/* Neutros */
+html[data-theme="dark"] .chip-total-clientes,
+html[data-theme="dark"] .chip-total-pendiente,
+html[data-theme="dark"] .badge-header-dinamico,
+html[data-theme="dark"] .badge-soft-role,
+html[data-theme="dark"] .mat-qty-pill,
+html[data-theme="dark"] .pe2-work-neutral,
+html[data-theme="dark"] .res-count-badge,
+html[data-theme="dark"] .res-motivo-pill,
+html[data-theme="dark"] .res-quick-pill,
+html[data-theme="dark"] .res-st-completada,
+html[data-theme="dark"] .trb-status-finalizado {
+    background-color: #182640 !important;
+    border-color: #2a3f66 !important;
+    color: #cbd5e1 !important;
+}
+
+/* Azules / Índigo / Celeste */
+html[data-theme="dark"] .badge-soft-primary,
+html[data-theme="dark"] .badge-soft-info,
+html[data-theme="dark"] .mat-obra-blue,
+html[data-theme="dark"] .pe-role-gasista,
+html[data-theme="dark"] .pe-role-plomero,
+html[data-theme="dark"] .pe-role-ayudante,
+html[data-theme="dark"] .pe2-work-blue,
+html[data-theme="dark"] .pe2-work-indigo,
+html[data-theme="dark"] .pe2-medio-blue,
+html[data-theme="dark"] .pe2-medio-sky,
+html[data-theme="dark"] .res-st-encurso,
+html[data-theme="dark"] .trb-code-badge,
+html[data-theme="dark"] .trb-plano-chip {
+    background-color: rgba(59, 130, 246, 0.16) !important;
+    color: #93c5fd !important;
+    border-color: rgba(96, 165, 250, 0.35) !important;
+}
+
+/* Verdes / Esmeralda */
+html[data-theme="dark"] .pill-al-dia,
+html[data-theme="dark"] .status-confirmed,
+html[data-theme="dark"] .badge-soft-success,
+html[data-theme="dark"] .mat-obra-emerald,
+html[data-theme="dark"] .pe-paid-pill,
+html[data-theme="dark"] .pe-chip-cubierto,
+html[data-theme="dark"] .pe-role-mayor,
+html[data-theme="dark"] .pe2-work-emerald,
+html[data-theme="dark"] .pe2-medio-emerald,
+html[data-theme="dark"] .res-trabajo-link,
+html[data-theme="dark"] .res-st-confirmada,
+html[data-theme="dark"] .trb-status-encurso,
+html[data-theme="dark"] .home-pill-aldia {
+    background-color: rgba(16, 185, 129, 0.16) !important;
+    color: #6ee7b7 !important;
+    border-color: rgba(52, 211, 153, 0.35) !important;
+}
+
+html[data-theme="dark"] .res-trabajo-link:hover {
+    background-color: rgba(16, 185, 129, 0.26) !important;
+}
+
+/* Ámbar / Amarillo */
+html[data-theme="dark"] .pill-deuda-moderada,
+html[data-theme="dark"] .status-pending,
+html[data-theme="dark"] .pe2-medio-amber,
+html[data-theme="dark"] .res-st-pendiente,
+html[data-theme="dark"] .home-pill-por-vencer {
+    background-color: rgba(245, 158, 11, 0.16) !important;
+    color: #fcd34d !important;
+    border-color: rgba(251, 191, 36, 0.35) !important;
+}
+
+/* Rojos / Deuda / Cancelada */
+html[data-theme="dark"] .pill-pendiente,
+html[data-theme="dark"] .pill-deuda-alta,
+html[data-theme="dark"] .debt-badge-val,
+html[data-theme="dark"] .pe-pending-pill,
+html[data-theme="dark"] .pe-badge-pendientes,
+html[data-theme="dark"] .pe-chip-urgente,
+html[data-theme="dark"] .res-st-cancelada,
+html[data-theme="dark"] .home-pill-atrasado {
+    background-color: rgba(239, 68, 68, 0.16) !important;
+    color: #fca5a5 !important;
+    border-color: rgba(248, 113, 113, 0.38) !important;
+}
+
+html[data-theme="dark"] .res-quick-pill:hover {
+    background-color: #1f3254 !important;
+    color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .res-quick-pill.active {
+    background-color: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+   6. Contenedores de íconos KPI y avatares
+   ========================================================================== */
+html[data-theme="dark"] .icono-bg-primary,
+html[data-theme="dark"] .icono-bg-info,
+html[data-theme="dark"] .client-avatar,
+html[data-theme="dark"] .mat-kpi-icon-blue,
+html[data-theme="dark"] .mat-empty-icon,
+html[data-theme="dark"] .pe-kpi-icon-info,
+html[data-theme="dark"] .pe-avatar-blue,
+html[data-theme="dark"] .pe-avatar-sky,
+html[data-theme="dark"] .pe-avatar-indigo,
+html[data-theme="dark"] .pe2-kpi-icon-blue,
+html[data-theme="dark"] .res-empty-icon,
+html[data-theme="dark"] .trb-kpi-icon-blue,
+html[data-theme="dark"] .trb-empty-icon {
+    background-color: rgba(59, 130, 246, 0.16) !important;
+    color: #60a5fa !important;
+    border-color: rgba(96, 165, 250, 0.3) !important;
+}
+
+html[data-theme="dark"] .icono-bg-danger,
+html[data-theme="dark"] .pe-kpi-icon-error {
+    background-color: rgba(239, 68, 68, 0.16) !important;
+    color: #f87171 !important;
+}
+
+html[data-theme="dark"] .icono-bg-success,
+html[data-theme="dark"] .mat-kpi-icon-emerald,
+html[data-theme="dark"] .pe-kpi-icon-success,
+html[data-theme="dark"] .pe2-kpi-icon-emerald,
+html[data-theme="dark"] .trb-kpi-icon-emerald {
+    background-color: rgba(16, 185, 129, 0.16) !important;
+    color: #4ade80 !important;
+}
+
+html[data-theme="dark"] .icono-bg-warning,
+html[data-theme="dark"] .mat-kpi-icon-amber,
+html[data-theme="dark"] .pe2-kpi-icon-amber {
+    background-color: rgba(245, 158, 11, 0.16) !important;
+    color: #fbbf24 !important;
+}
+
+/* Listas internas en Inicio */
+html[data-theme="dark"] .client-debt-item {
+    border-bottom-color: #1e3050 !important;
+}
+
+html[data-theme="dark"] .client-debt-item:hover {
+    background-color: #162338 !important;
+}
+
+html[data-theme="dark"] .turn-card-item {
+    background-color: #162338 !important;
+    border-color: #243757 !important;
+}
+
+html[data-theme="dark"] .turn-card-item:hover {
+    background-color: #1b2b45 !important;
+    border-color: #3b82f6 !important;
+}
+
+/* ==========================================================================
+   7. Inputs, selects, buscadores y prefijos
+   ========================================================================== */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .form-select,
+html[data-theme="dark"] .input-group-text,
+html[data-theme="dark"] .input-busqueda-cliente,
+html[data-theme="dark"] .search-input-group .form-control,
+html[data-theme="dark"] .search-input-group .input-group-text,
+html[data-theme="dark"] .mat-search-input,
+html[data-theme="dark"] .mat-select,
+html[data-theme="dark"] .mat-input,
+html[data-theme="dark"] .mat-input-prefix,
+html[data-theme="dark"] .pe-search-input,
+html[data-theme="dark"] .pe-input,
+html[data-theme="dark"] .pe2-search-input,
+html[data-theme="dark"] .pe2-select,
+html[data-theme="dark"] .res-search-input,
+html[data-theme="dark"] .res-date-input,
+html[data-theme="dark"] .res-select,
+html[data-theme="dark"] .res-input,
+html[data-theme="dark"] .res-input-prefix,
+html[data-theme="dark"] .trb-search-input,
+html[data-theme="dark"] .trb-select,
+html[data-theme="dark"] .trb-input,
+html[data-theme="dark"] .trb-input-prefix {
+    background-color: #162338 !important;
+    border-color: #243757 !important;
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus,
+html[data-theme="dark"] .input-busqueda-cliente:focus,
+html[data-theme="dark"] .mat-search-input:focus,
+html[data-theme="dark"] .res-search-input:focus,
+html[data-theme="dark"] .trb-search-input:focus {
+    background-color: #1b2b45 !important;
+    border-color: #3b82f6 !important;
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #64748b !important;
+}
+
+/* ==========================================================================
+   8. Botones, acciones, paginadores y links de acción
+   ========================================================================== */
+html[data-theme="dark"] .btn-nuevo-cliente,
+html[data-theme="dark"] .btn-registrar-pago,
+html[data-theme="dark"] .btn-guardar-cliente,
+html[data-theme="dark"] .btn-confirmar-pago,
+html[data-theme="dark"] .pagina-activa,
+html[data-theme="dark"] .pe-btn-confirm {
+    background-color: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .btn-nuevo-cliente:hover,
+html[data-theme="dark"] .btn-registrar-pago:hover,
+html[data-theme="dark"] .btn-guardar-cliente:hover:not(:disabled),
+html[data-theme="dark"] .btn-confirmar-pago:hover:not(:disabled),
+html[data-theme="dark"] .pe-btn-confirm:hover:not(:disabled) {
+    background-color: #1d4ed8 !important;
+    border-color: #1d4ed8 !important;
+}
+
+html[data-theme="dark"] .mat-btn-secondary,
+html[data-theme="dark"] .res-btn-secondary,
+html[data-theme="dark"] .trb-btn-secondary,
+html[data-theme="dark"] .pe-btn-cancel,
+html[data-theme="dark"] .btn-paginador,
+html[data-theme="dark"] .pe-page-btn,
+html[data-theme="dark"] .pe2-page-btn,
+html[data-theme="dark"] .mat-btn-icon,
+html[data-theme="dark"] .res-btn-icon,
+html[data-theme="dark"] .trb-btn-icon,
+html[data-theme="dark"] .res-action-btn,
+html[data-theme="dark"] .res-btn-convertir,
+html[data-theme="dark"] .trb-btn-subir-plano,
+html[data-theme="dark"] .btn-resumen-pagos,
+html[data-theme="dark"] .btn-descargar-pdf {
+    background-color: #162338 !important;
+    border-color: #243757 !important;
+    color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .resumen-pagos-kpis {
+    border-bottom-color: #1e3050 !important;
+}
+
+html[data-theme="dark"] .resumen-pagos-table thead th {
+    background-color: #162338 !important;
+    color: #94a3b8 !important;
+    border-bottom-color: #243757 !important;
+}
+
+html[data-theme="dark"] .mat-btn-secondary:hover:not(:disabled),
+html[data-theme="dark"] .res-btn-secondary:hover:not(:disabled),
+html[data-theme="dark"] .trb-btn-secondary:hover:not(:disabled),
+html[data-theme="dark"] .pe-btn-cancel:hover:not(:disabled),
+html[data-theme="dark"] .btn-paginador:hover:not(:disabled),
+html[data-theme="dark"] .pe2-page-btn:hover:not(:disabled):not(.active),
+html[data-theme="dark"] .mat-btn-icon:hover,
+html[data-theme="dark"] .res-btn-icon:hover:not(:disabled),
+html[data-theme="dark"] .trb-btn-icon:hover:not(:disabled),
+html[data-theme="dark"] .res-action-btn:hover,
+html[data-theme="dark"] .res-btn-convertir:hover,
+html[data-theme="dark"] .trb-btn-subir-plano:hover,
+html[data-theme="dark"] .btn-resumen-pagos:hover,
+html[data-theme="dark"] .btn-descargar-pdf:hover {
+    background-color: #1f3254 !important;
+    border-color: #3b82f6 !important;
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .pe2-page-btn.active {
+    background-color: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .mat-action-btn,
+html[data-theme="dark"] .trb-action-btn,
+html[data-theme="dark"] .pe2-icon-btn {
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .mat-action-btn:hover,
+html[data-theme="dark"] .trb-action-btn:hover:not(:disabled),
+html[data-theme="dark"] .pe2-icon-btn:hover,
+html[data-theme="dark"] .trb-plano-action:hover {
+    background-color: rgba(59, 130, 246, 0.18) !important;
+    color: #60a5fa !important;
+}
+
+html[data-theme="dark"] .res-action-delete {
+    background-color: rgba(239, 68, 68, 0.14) !important;
+    border-color: rgba(248, 113, 113, 0.3) !important;
+    color: #f87171 !important;
+}
+
+html[data-theme="dark"] .btn-eliminar:hover,
+html[data-theme="dark"] .btn-delete:hover:not(:disabled),
+html[data-theme="dark"] .mat-action-delete:hover,
+html[data-theme="dark"] .trb-action-delete:hover:not(:disabled),
+html[data-theme="dark"] .res-action-delete:hover,
+html[data-theme="dark"] .pe2-icon-btn-danger:hover {
+    background-color: rgba(239, 68, 68, 0.22) !important;
+    color: #fca5a5 !important;
+}
+
+html[data-theme="dark"] .btn-limpiar-busqueda:hover {
+    color: #f1f5f9 !important;
+}
+
+/* ==========================================================================
+   9. Todos los modales, cajas de resumen y dropzones
+   ========================================================================== */
+html[data-theme="dark"] .modal-content-custom,
+html[data-theme="dark"] .mat-modal-content,
+html[data-theme="dark"] .pe-modal-card,
+html[data-theme="dark"] .res-modal-content,
+html[data-theme="dark"] .trb-modal-content {
+    background-color: #111c30 !important;
+    border-color: #243757 !important;
+    color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .modal-header-custom,
+html[data-theme="dark"] .modal-footer-custom,
+html[data-theme="dark"] .mat-modal-footer,
+html[data-theme="dark"] .res-modal-footer,
+html[data-theme="dark"] .trb-modal-footer {
+    background-color: #0e1728 !important;
+    border-color: #1e3050 !important;
+}
+
+html[data-theme="dark"] .btn-close-modal,
+html[data-theme="dark"] .mat-modal-close,
+html[data-theme="dark"] .res-modal-close,
+html[data-theme="dark"] .trb-modal-close {
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .btn-close-modal:hover:not(:disabled),
+html[data-theme="dark"] .mat-modal-close:hover,
+html[data-theme="dark"] .res-modal-close:hover,
+html[data-theme="dark"] .trb-modal-close:hover {
+    background-color: #1e3050 !important;
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .saldo-actual-box,
+html[data-theme="dark"] .vista-previa-card,
+html[data-theme="dark"] .mat-total-preview,
+html[data-theme="dark"] .pe-operario-box,
+html[data-theme="dark"] .pe-recibo-box,
+html[data-theme="dark"] .pe2-recibo-grid,
+html[data-theme="dark"] .res-info-banner,
+html[data-theme="dark"] .trb-file-drop {
+    background-color: #162338 !important;
+    border-color: #243757 !important;
+    color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .trb-file-drop:hover {
+    background-color: #1b2b45 !important;
+    border-color: #3b82f6 !important;
+}
+
+html[data-theme="dark"] .alert-error-custom,
+html[data-theme="dark"] .mat-alert-error,
+html[data-theme="dark"] .pe-alert-error,
+html[data-theme="dark"] .res-alert-error,
+html[data-theme="dark"] .trb-alert-error {
+    background-color: rgba(239, 68, 68, 0.16) !important;
+    border-color: rgba(248, 113, 113, 0.35) !important;
+    color: #fca5a5 !important;
+}

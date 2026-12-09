@@ -14,7 +14,7 @@
                     <h5 class="trb-modal-title" id="tituloSubirPlano">
                         @(Trabajo.TienePlano ? "Reemplazar Plano AutoCAD" : "Subir Plano AutoCAD")
                     </h5>
-                    <span class="trb-modal-subtitle">#TRB-@Trabajo.Id · @Trabajo.NombreObra</span>
+                    <span class="trb-modal-subtitle">@Trabajo.NombreObra</span>
                 </div>
                 <button type="button" class="trb-modal-close" @onclick="Cerrar" aria-label="Cerrar" disabled="@isSubiendo">
                     <span class="material-symbols-outlined">close</span>
@@ -174,7 +174,7 @@
             var nombre = archivoSeleccionado.Name;
             Visible = false;
             await VisibleChanged.InvokeAsync(false);
-            await OnPlanoSubido.InvokeAsync($"Plano \"{nombre}\" cargado en #TRB-{Trabajo.Id}.");
+            await OnPlanoSubido.InvokeAsync($"Plano \"{nombre}\" cargado en {Trabajo.NombreObra}.");
         }
         catch (Exception ex)
         {

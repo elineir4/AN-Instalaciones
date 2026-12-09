@@ -66,6 +66,109 @@
     box-shadow: 0 6px 20px rgba(15, 37, 55, 0.08);
 }
 
+.resumen-card-clickable,
+.resumen-card-clickable-debt {
+    cursor: pointer;
+}
+
+.resumen-card-clickable:hover {
+    border-color: #16A34A;
+}
+
+.resumen-card-clickable-debt:hover {
+    border-color: #DC2626;
+}
+
+.ver-detalle-hint {
+    color: #16A34A;
+    font-weight: 600;
+}
+
+.ver-detalle-debt-hint {
+    color: #DC2626;
+    font-weight: 600;
+}
+
+.deuda-monto-negativo {
+    color: #DC2626;
+}
+
+.home-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.28rem 0.68rem;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.home-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+.home-pill-atrasado {
+    background-color: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #FECACA;
+}
+
+.home-pill-por-vencer {
+    background-color: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FDE68A;
+}
+
+.home-pill-aldia {
+    background-color: #DCFCE7;
+    color: #166534;
+    border: 1px solid #BBF7D0;
+}
+
+.cobrados-modal-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden !important;
+}
+
+.cobrados-body-scroll {
+    overflow-y: auto;
+    max-height: 62vh;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.cobrados-body-scroll::-webkit-scrollbar,
+.cobrados-body-scroll .table-responsive::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+.cobrados-body-scroll .table-responsive {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.cobrados-modal-table thead th {
+    background-color: #F8FAFC;
+    color: #64748B;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.cobro-monto-positivo {
+    color: #16A34A;
+}
+
 .resumen-titulo {
     font-size: 0.75rem;
     font-weight: 700;

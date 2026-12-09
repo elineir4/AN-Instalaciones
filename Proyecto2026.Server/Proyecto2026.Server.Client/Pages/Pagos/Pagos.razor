@@ -138,6 +138,7 @@
         {
             <SaldosTable Clientes="@ClientesPaginados"
                          OnRegistrarPago="@AbrirModalPago"
+                         OnVerResumen="@AbrirModalResumen"
                          EstaFiltrado="@(!string.IsNullOrWhiteSpace(terminoBusqueda))"
                          OnLimpiarFiltro="@LimpiarBusqueda" />
 
@@ -156,6 +157,11 @@
                         Cliente="@clienteSeleccionado"
                         OnCerrar="@CerrarModalPago"
                         OnPagoExitoso="@ProcesarPagoExitoso" />
+
+    <!-- Modal de Resumen de Pagos y Descarga PDF -->
+    <ResumenPagosModal Visible="@modalResumenVisible"
+                       Cliente="@clienteResumenSeleccionado"
+                       OnCerrar="@CerrarModalResumen" />
 
     <!-- Toast Simple de Notificación -->
     <ToastSimple @bind-Visible="@toastVisible"
@@ -179,6 +185,9 @@
 
     private bool modalPagoVisible = false;
     private ClienteSaldoItem? clienteSeleccionado;
+
+    private bool modalResumenVisible = false;
+    private ClienteSaldoItem? clienteResumenSeleccionado;
 
     private bool toastVisible = false;
     private string toastTitulo = "";
@@ -325,6 +334,18 @@
     {
         modalPagoVisible = false;
         clienteSeleccionado = null;
+    }
+
+    private void AbrirModalResumen(ClienteSaldoItem cliente)
+    {
+        clienteResumenSeleccionado = cliente;
+        modalResumenVisible = true;
+    }
+
+    private void CerrarModalResumen()
+    {
+        modalResumenVisible = false;
+        clienteResumenSeleccionado = null;
     }
 
     private async Task ProcesarPagoExitoso((ClienteSaldoItem Cliente, decimal Monto, string MedioPago) info)

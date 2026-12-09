@@ -66,7 +66,7 @@
                                 <option value="0">-- Pago general al saldo del cliente --</option>
                                 @foreach (var t in trabajosCliente)
                                 {
-                                    <option value="@t.Id">#TRB-@t.Id · @t.NombreObra (@FormatoMonedaHelper.FormatearMoneda(t.Presupuesto))</option>
+                                    <option value="@t.Id">@t.NombreObra (@FormatoMonedaHelper.FormatearMoneda(t.Presupuesto))</option>
                                 }
                             </select>
                         </div>

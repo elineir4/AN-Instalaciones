@@ -126,7 +126,7 @@
                     <option value="0">Todos los trabajos</option>
                     @foreach (var trab in listaTrabajos)
                     {
-                        <option value="@trab.Id">#TRB-@trab.Id @trab.NombreObra</option>
+                        <option value="@trab.Id">@trab.NombreObra</option>
                     }
                 </select>
             </div>
@@ -184,7 +184,6 @@
                                 <tr class="pe2-row" @key="pago.Id">
                                     <td>
                                         <div class="pe2-emp-name">@pago.EmpleadoNombre</div>
-                                        <div class="pe2-emp-sub">@pago.EmpleadoSubtitulo</div>
                                     </td>
                                     <td>
                                         <span class="pe2-work-badge @ObtenerClaseTrabajo(pago.TrabajoId)">
@@ -346,7 +345,7 @@
                             <option value="0">General / Sin obra asignada</option>
                             @foreach (var trab in listaTrabajos)
                             {
-                                <option value="@trab.Id">#TRB-@trab.Id — @trab.NombreObra</option>
+                                <option value="@trab.Id">@trab.NombreObra</option>
                             }
                         </select>
                     </div>
@@ -829,7 +828,7 @@
                         TrabajoId = p.TrabajoId ?? 0,
                         EmpleadoNombre = emp?.NombreCompleto ?? $"Empleado #{p.EmpleadoId}",
                         EmpleadoSubtitulo = !string.IsNullOrWhiteSpace(emp?.Telefono) ? $"Tel: {emp.Telefono}" : "Operario de obra",
-                        TrabajoEtiqueta = trab != null ? $"#TRB-{trab.Id} {trab.NombreObra}" : "General / Sin obra",
+                        TrabajoEtiqueta = trab != null ? trab.NombreObra : "General / Sin obra",
                         FechaPago = p.FechaPago,
                         MedioPago = string.IsNullOrWhiteSpace(p.MedioPago) ? "Efectivo" : p.MedioPago,
                         Monto = p.Monto

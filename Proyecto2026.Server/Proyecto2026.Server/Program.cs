@@ -1,13 +1,21 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Proyecto2026.BD.Datos;
 using Proyecto2026.BD.Datos.Entity;
 using Proyecto2026.Repositorio.Repositorios;
 using Proyecto2026.Server.Client.Pages;
 using Proyecto2026.Server.Components;
+using Proyecto2026.Server.Seguridad;
 using Proyecto2026.Servicios.ServicioHTTP;
+
+if (args.Length == 2 && args[0] == "hash")
+{
+    Console.WriteLine(PasswordHelper.Hash(args[1]));
+    return;
+}
 
 var builder = WebApplication.CreateBuilder(args); // Crear un generador de aplicaciones web
                                                   // con los argumentos de línea de comandos
@@ -18,12 +26,20 @@ var connectionString = builder.Configuration.GetConnectionString("ConnSqlServer"
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
 // Agregar el contexto de la base de datos y configurar la cadena de conexión para SQL Server
 
+var keysPath = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "keys");
+Directory.CreateDirectory(keysPath);
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(keysPath))
+    .SetApplicationName("ANInstalaciones");
+
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
         options.LoginPath = "/login";
         options.Cookie.Name = "AN.Auth";
         options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
         options.Events.OnRedirectToLogin = async ctx =>
@@ -106,6 +122,23 @@ app.MapRazorComponents<App>()
 // esto es para mapear los componentes de Razor y Blazor, y habilitar el modo de renderizado
 // interactivo del lado del servidor y del lado del cliente
 // además de agregar ensamblados adicionales para que se puedan usar en los componentes
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+
+    if (!db.Admins.Any())
+    {
+        db.Admins.Add(new Admin
+        {
+            NombreUsuario = "antonio",
+            PasswordHash = "100000.zi3a7UY0Wto8wG7LR7gz4g==.1uNoHWaiJW8bkTcZztemqypzqWIg4TlJvoko4J1S4Og=",
+            Activo = true
+        });
+        db.SaveChanges();
+    }
+}
 
 app.Run();
 // Iniciar la aplicación web y escuchar las solicitudes entrantes

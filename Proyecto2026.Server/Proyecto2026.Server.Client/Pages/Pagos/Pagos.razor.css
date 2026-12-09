@@ -255,6 +255,92 @@
     background-color: #f59e0b;
 }
 
+/* Botón Secundario: Resumen de Pagos */
+::deep .btn-resumen-pagos {
+    background-color: #F0F4F9;
+    color: #0F2537;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 0.45rem 0.75rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+::deep .btn-resumen-pagos:hover {
+    background-color: #E0EDF8;
+    border-color: #93C5FD;
+    color: #0F4C81;
+    transform: translateY(-1px);
+}
+
+/* Modal Resumen de Pagos */
+::deep .resumen-pagos-modal-card {
+    max-width: 720px !important;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden !important;
+}
+
+::deep .resumen-pagos-kpis {
+    border-bottom: 1px solid #EDF2F7;
+}
+
+::deep .resumen-pagos-body-scroll {
+    overflow-y: auto;
+    max-height: 55vh;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+::deep .resumen-pagos-body-scroll::-webkit-scrollbar,
+::deep .resumen-pagos-body-scroll .table-responsive::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+::deep .resumen-pagos-body-scroll .table-responsive {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+::deep .resumen-pagos-table thead th {
+    background-color: #EDF3F8 !important;
+    color: #475569;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+::deep .resumen-monto-abonado {
+    color: #16A34A;
+}
+
+::deep .resumen-monto-deuda {
+    color: #DC2626;
+}
+
+::deep .btn-descargar-pdf {
+    background-color: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.5rem 1rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+::deep .btn-descargar-pdf:hover {
+    background-color: #DBEAFE;
+    border-color: #93C5FD;
+    color: #1E40AF;
+}
+
 /* Botón Primario: Azul Marino Oscuro */
 ::deep .btn-registrar-pago {
     background-color: #0F2537 !important;

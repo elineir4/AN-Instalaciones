@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Proyecto2026.BD.Datos.Entity;
 using Proyecto2026.Repositorio.Repositorios;
+using Proyecto2026.Server.Reportes;
 using Proyecto2026.Shared.DTO;
 
 namespace Proyecto2026.Server.Controllers;
@@ -105,6 +106,47 @@ public class PagoController : ControllerBase
         });
     }
 
+    [HttpGet("cobrados-semana/detalle")]
+    public async Task<ActionResult> CobradosSemanaDetalle()
+    {
+        var hoy = DateTime.Today;
+        var diff = (7 + (hoy.DayOfWeek - DayOfWeek.Monday)) % 7;
+        var inicioSemana = hoy.AddDays(-diff).Date;
+
+        var pagos = await repositorio.Select();
+        var pagosSemana = pagos
+            .Where(p => p.FechaPago >= inicioSemana)
+            .OrderByDescending(p => p.FechaPago)
+            .ToList();
+
+        var trabajos = await trabajoRepositorio.Select();
+        var obraPorId = trabajos.ToDictionary(t => t.Id, t => t.NombreObra);
+
+        var nombrePorCliente = new Dictionary<int, string>();
+        foreach (var clienteId in pagosSemana.Select(p => p.ClienteId).Distinct())
+        {
+            var cliente = await repositorio.ObtenerClienteId(clienteId);
+            nombrePorCliente[clienteId] = cliente != null
+                ? $"{cliente.Nombre} {cliente.Apellido}".Trim()
+                : $"Cliente #{clienteId}";
+        }
+
+        var resultado = pagosSemana.Select(p => new
+        {
+            p.Id,
+            p.ClienteId,
+            NombreCliente = nombrePorCliente[p.ClienteId],
+            p.FechaPago,
+            Monto = p.MontoAbonado,
+            MedioPago = string.IsNullOrWhiteSpace(p.MedioPago) ? "Efectivo" : p.MedioPago,
+            Obra = p.TrabajoId.HasValue && obraPorId.TryGetValue(p.TrabajoId.Value, out var obra)
+                ? obra
+                : "Pago general"
+        });
+
+        return Ok(resultado);
+    }
+
     [HttpGet("resumen-trabajos")]
     public async Task<ActionResult<Dictionary<int, decimal>>> ResumenPorTrabajo()
     {
@@ -126,6 +168,83 @@ public class PagoController : ControllerBase
             return NotFound("No se encontro el cliente con ese ID");
 
         return Ok(cliente);
+    }
+
+    [HttpGet("cliente/{clienteId}/historial")]
+    public async Task<ActionResult> ObtenerHistorialCliente(int clienteId)
+    {
+        var cliente = await repositorio.ObtenerClienteId(clienteId);
+        if (cliente == null)
+            return NotFound("No se encontró el cliente con ese ID.");
+
+        var todosLosPagos = await repositorio.Select();
+        var trabajos = await trabajoRepositorio.Select();
+        var obraPorId = trabajos.ToDictionary(t => t.Id, t => t.NombreObra);
+
+        var pagosCliente = todosLosPagos
+            .Where(p => p.ClienteId == clienteId)
+            .OrderByDescending(p => p.FechaPago)
+            .ThenByDescending(p => p.Id)
+            .Select(p => new
+            {
+                p.Id,
+                p.FechaPago,
+                Monto = p.MontoAbonado,
+                MedioPago = string.IsNullOrWhiteSpace(p.MedioPago) ? "Efectivo" : p.MedioPago,
+                Obra = p.TrabajoId.HasValue && obraPorId.TryGetValue(p.TrabajoId.Value, out var nombreObra)
+                    ? nombreObra
+                    : "Pago general"
+            })
+            .ToList();
+
+        return Ok(new
+        {
+            ClienteId = cliente.Id,
+            NombreCliente = $"{cliente.Nombre} {cliente.Apellido}".Trim(),
+            cliente.SaldoPendiente,
+            TotalAbonado = pagosCliente.Sum(p => p.Monto),
+            CantidadPagos = pagosCliente.Count,
+            Pagos = pagosCliente
+        });
+    }
+
+    [HttpGet("cliente/{clienteId}/resumen-pdf")]
+    public async Task<ActionResult> DescargarResumenPdfCliente(int clienteId)
+    {
+        var cliente = await repositorio.ObtenerClienteId(clienteId);
+        if (cliente == null)
+            return NotFound("No se encontró el cliente con ese ID.");
+
+        var todosLosPagos = await repositorio.Select();
+        var trabajos = await trabajoRepositorio.Select();
+        var obraPorId = trabajos.ToDictionary(t => t.Id, t => t.NombreObra);
+
+        var itemsPdf = todosLosPagos
+            .Where(p => p.ClienteId == clienteId)
+            .OrderByDescending(p => p.FechaPago)
+            .ThenByDescending(p => p.Id)
+            .Select(p => new PagoResumenPdfItem
+            {
+                FechaPago = p.FechaPago,
+                Monto = p.MontoAbonado,
+                MedioPago = string.IsNullOrWhiteSpace(p.MedioPago) ? "Efectivo" : p.MedioPago,
+                Obra = p.TrabajoId.HasValue && obraPorId.TryGetValue(p.TrabajoId.Value, out var nombreObra)
+                    ? nombreObra
+                    : "Pago general"
+            })
+            .ToList();
+
+        string nombreCompleto = $"{cliente.Nombre} {cliente.Apellido}".Trim();
+        byte[] pdfBytes = ResumenPagosPdfBuilder.Generar(nombreCompleto, cliente.SaldoPendiente, itemsPdf);
+
+        string nombreLimpio = string.Concat(nombreCompleto
+            .Select(ch => char.IsLetterOrDigit(ch) ? ch : '_'))
+            .Trim('_');
+        if (string.IsNullOrWhiteSpace(nombreLimpio))
+            nombreLimpio = $"Cliente_{clienteId}";
+
+        string nombreArchivo = $"Resumen_Pagos_{nombreLimpio}_{DateTime.Now:yyyyMMdd}.pdf";
+        return File(pdfBytes, "application/pdf", nombreArchivo);
     }
 
     [HttpPost("registrar")]

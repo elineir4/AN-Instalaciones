@@ -361,3 +361,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Producción y llaves de Data Protection locales
+appsettings.Production.json
+App_Data/keys/

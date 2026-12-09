@@ -1,5 +1,6 @@
 @inherits LayoutComponentBase
 @inject NavigationManager Nav
+@inject IJSRuntime JS
 
 <div class="page">
     <div class="sidebar">
@@ -8,17 +9,19 @@
 
     <main class="main-content">
         <header class="topbar">
-            <div class="topbar-left">
-                <div class="search-box">
-                    <span class="material-symbols-outlined search-icon">search</span>
-                    <input type="text"
-                           class="search-input"
-                           placeholder="Buscar obras, remitos, técnicos..."
-                           aria-label="Buscar obras, remitos, técnicos..." />
-                </div>
-            </div>
+            <div class="topbar-left"></div>
 
             <div class="topbar-right">
+                <button type="button"
+                        class="theme-toggle-btn @(esModoOscuro ? "is-dark" : "")"
+                        title="@(esModoOscuro ? "Cambiar a fondo claro" : "Cambiar a fondo oscuro")"
+                        aria-label="@(esModoOscuro ? "Cambiar a fondo claro" : "Cambiar a fondo oscuro")"
+                        @onclick="AlternarTemaAsync">
+                    <span class="material-symbols-outlined">
+                        @(esModoOscuro ? "flashlight_on" : "flashlight_off")
+                    </span>
+                </button>
+                <div class="topbar-divider"></div>
                 <div class="user-block">
                     <div class="user-details text-end">
                         <span class="user-name">ANTONIO</span>
@@ -42,5 +45,33 @@
 </div>
 
 @code {
+    private bool esModoOscuro;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                esModoOscuro = await JS.InvokeAsync<bool>("anTheme.isDark");
+                StateHasChanged();
+            }
+            catch
+            {
+            }
+        }
+    }
+
+    private async Task AlternarTemaAsync()
+    {
+        try
+        {
+            esModoOscuro = await JS.InvokeAsync<bool>("anTheme.toggle");
+        }
+        catch
+        {
+        }
+    }
+
     private void CerrarSesion() => Nav.NavigateTo("/logout", forceLoad: true);
 }

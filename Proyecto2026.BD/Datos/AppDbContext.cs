@@ -22,7 +22,7 @@ public class AppDbContext : DbContext //representa una sesion de una base de dat
 
     public DbSet<Entity.Reserva> Reservas { get; set; }
 
-
+    public DbSet<Entity.Admin> Admins { get; set; }
 
 
 

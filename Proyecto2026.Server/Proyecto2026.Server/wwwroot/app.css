@@ -115,6 +115,34 @@ h1:focus {
     max-width: 480px;
     max-height: 90vh;
     overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.modal-content-custom::-webkit-scrollbar,
+.mat-modal-dialog::-webkit-scrollbar,
+.mat-modal-content::-webkit-scrollbar,
+.pe-modal-card::-webkit-scrollbar,
+.res-modal-dialog::-webkit-scrollbar,
+.res-modal-content::-webkit-scrollbar,
+.trb-modal-dialog::-webkit-scrollbar,
+.trb-modal-content::-webkit-scrollbar,
+.nav-scrollable::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+.mat-modal-dialog,
+.mat-modal-content,
+.pe-modal-card,
+.res-modal-dialog,
+.res-modal-content,
+.trb-modal-dialog,
+.trb-modal-content,
+.nav-scrollable {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
 }
 
 .modal-dialog-confirm .modal-content-custom {

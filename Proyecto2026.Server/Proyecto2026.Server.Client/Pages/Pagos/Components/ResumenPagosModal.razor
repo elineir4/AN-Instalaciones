@@ -1,0 +1,222 @@
+@using Proyecto2026.Server.Client.Models
+@using Proyecto2026.Server.Client.Helpers
+@using Proyecto2026.Servicios.ServicioHTTP
+@inject IHttpService Http
+
+@if (Visible && Cliente != null)
+{
+    <div class="modal-backdrop-custom fade-in" @onclick="Cerrar"></div>
+
+    <div class="modal-dialog-custom" role="dialog" aria-modal="true" aria-labelledby="tituloResumenPagos">
+        <div class="modal-content-custom resumen-pagos-modal-card shadow-lg">
+            <!-- Encabezado -->
+            <div class="modal-header-custom d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="modal-title fw-bold text-dark mb-0" id="tituloResumenPagos">
+                        Resumen de Pagos
+                    </h5>
+                    <span class="modal-subtitle text-muted small">
+                        Cliente: <strong class="text-dark">@Cliente.NombreCompleto</strong>
+                    </span>
+                </div>
+                <button type="button" class="btn-close-modal" @onclick="Cerrar" aria-label="Cerrar">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <!-- Resumen superior -->
+            <div class="resumen-pagos-kpis px-4 py-3">
+                <div class="row g-2">
+                    <div class="col-12 col-sm-4">
+                        <div class="saldo-actual-box p-2 px-3 h-100">
+                            <span class="text-muted text-uppercase d-block" style="font-size: 0.7rem; font-weight: 700;">Total abonado</span>
+                            <span class="fw-bold resumen-monto-abonado fs-6">
+                                @(cargando ? "..." : FormatoMonedaHelper.FormatearMoneda(totalAbonado))
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-4">
+                        <div class="saldo-actual-box p-2 px-3 h-100">
+                            <span class="text-muted text-uppercase d-block" style="font-size: 0.7rem; font-weight: 700;">Pagos registrados</span>
+                            <span class="fw-bold text-dark fs-6">
+                                @(cargando ? "..." : (pagos.Count == 1 ? "1 pago" : $"{pagos.Count} pagos"))
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-4">
+                        <div class="saldo-actual-box p-2 px-3 h-100">
+                            <span class="text-muted text-uppercase d-block" style="font-size: 0.7rem; font-weight: 700;">Saldo pendiente</span>
+                            <span class="fw-bold @(saldoActual > 0 ? "resumen-monto-deuda" : "resumen-monto-abonado") fs-6">
+                                @(cargando ? "..." : FormatoMonedaHelper.FormatearMoneda(saldoActual))
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de historial -->
+            <div class="modal-body-custom resumen-pagos-body-scroll p-0">
+                @if (cargando)
+                {
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary spinner-border-sm mb-2" role="status"></div>
+                        <div class="small text-muted">Cargando historial de pagos...</div>
+                    </div>
+                }
+                else if (!string.IsNullOrWhiteSpace(errorMensaje))
+                {
+                    <div class="p-4">
+                        <div class="alert-error-custom rounded-3 p-3">
+                            @errorMensaje
+                        </div>
+                    </div>
+                }
+                else if (pagos.Count == 0)
+                {
+                    <div class="text-center py-5 px-4 text-muted">
+                        <span class="material-symbols-outlined d-block mb-2" style="font-size: 32px;">receipt_long</span>
+                        <div class="fw-semibold text-dark mb-1">Sin pagos registrados</div>
+                        <div class="small">Este cliente todavía no registra pagos anteriores.</div>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0 resumen-pagos-table">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">FECHA</th>
+                                    <th>OBRA / CONCEPTO</th>
+                                    <th>MEDIO</th>
+                                    <th class="text-end pe-4">MONTO</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in pagos)
+                                {
+                                    <tr>
+                                        <td class="ps-4 py-3 text-nowrap">
+                                            <div class="fw-semibold text-dark">@item.FechaPago.ToString("dd/MM/yyyy")</div>
+                                            @if (item.FechaPago.TimeOfDay.TotalSeconds > 0)
+                                            {
+                                                <small class="text-muted">@item.FechaPago.ToString("HH:mm") hs</small>
+                                            }
+                                        </td>
+                                        <td>
+                                            <span class="text-dark">@item.Obra</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-header-dinamico">@item.MedioPago</span>
+                                        </td>
+                                        <td class="text-end pe-4 fw-bold resumen-monto-abonado text-nowrap">
+                                            @FormatoMonedaHelper.FormatearMoneda(item.Monto)
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+
+            <!-- Pie con botón de descarga PDF -->
+            <div class="modal-footer-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <a href="@($"api/pagos/cliente/{Cliente.Id}/resumen-pdf")"
+                   download
+                   target="_blank"
+                   class="btn btn-descargar-pdf d-inline-flex align-items-center gap-2 text-decoration-none">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">picture_as_pdf</span>
+                    <span>Descargar PDF</span>
+                </a>
+
+                <button type="button" class="btn btn-guardar-cliente" @onclick="Cerrar">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Visible { get; set; }
+    [Parameter] public ClienteSaldoItem? Cliente { get; set; }
+    [Parameter] public EventCallback OnCerrar { get; set; }
+
+    private bool cargando;
+    private string? errorMensaje;
+    private int ultimoClienteCargadoId;
+    private bool visibleAnterior;
+    private decimal totalAbonado;
+    private decimal saldoActual;
+    private List<PagoHistorialItem> pagos = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Visible && Cliente != null && (!visibleAnterior || ultimoClienteCargadoId != Cliente.Id))
+        {
+            visibleAnterior = true;
+            ultimoClienteCargadoId = Cliente.Id;
+            saldoActual = Cliente.SaldoPendiente;
+            await CargarHistorialAsync(Cliente.Id);
+        }
+        else if (!Visible)
+        {
+            visibleAnterior = false;
+        }
+    }
+
+    private async Task CargarHistorialAsync(int clienteId)
+    {
+        cargando = true;
+        errorMensaje = null;
+        pagos = new();
+        totalAbonado = 0m;
+
+        try
+        {
+            var resp = await Http.GetAsync<HistorialClienteDto>($"api/pagos/cliente/{clienteId}/historial");
+            if (resp.Error || resp.Dato == null)
+            {
+                errorMensaje = await HttpErrorHelper.ObtenerMensajeError(resp);
+            }
+            else
+            {
+                saldoActual = resp.Dato.SaldoPendiente;
+                totalAbonado = resp.Dato.TotalAbonado;
+                pagos = resp.Dato.Pagos ?? new();
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMensaje = $"No se pudo cargar el resumen: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task Cerrar()
+    {
+        await OnCerrar.InvokeAsync();
+    }
+
+    private sealed class HistorialClienteDto
+    {
+        public int ClienteId { get; set; }
+        public string NombreCliente { get; set; } = string.Empty;
+        public decimal SaldoPendiente { get; set; }
+        public decimal TotalAbonado { get; set; }
+        public int CantidadPagos { get; set; }
+        public List<PagoHistorialItem> Pagos { get; set; } = new();
+    }
+
+    private sealed class PagoHistorialItem
+    {
+        public int Id { get; set; }
+        public DateTime FechaPago { get; set; }
+        public decimal Monto { get; set; }
+        public string MedioPago { get; set; } = string.Empty;
+        public string Obra { get; set; } = string.Empty;
+    }
+}

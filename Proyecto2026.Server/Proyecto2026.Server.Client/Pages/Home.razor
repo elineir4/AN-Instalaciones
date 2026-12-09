@@ -36,14 +36,18 @@
     <!-- Fila de 3 Tarjetas de Resumen (mismo estilo ResumenCard) -->
     <div class="row g-3 mb-4">
         <div class="col-12 col-md-4">
-            <div class="resumen-card h-100 d-flex justify-content-between align-items-center gap-3">
+            <div class="resumen-card resumen-card-clickable-debt h-100 d-flex justify-content-between align-items-center gap-3"
+                 role="button"
+                 title="Ver clientes con deuda, fechas de pago y atrasos"
+                 @onclick="AbrirSaldosPorCobrar">
                 <div>
                     <div class="resumen-titulo text-uppercase mb-1">Saldos por cobrar</div>
                     <div class="resumen-valor valor-debt mb-1">
                         @(cargando ? "..." : FormatoMonedaHelper.FormatearMoneda(totalSaldosPorCobrar))
                     </div>
-                    <div class="resumen-subtitulo">
-                        @clientesConDeuda.Count @(clientesConDeuda.Count == 1 ? "cliente con deuda" : "clientes con deuda")
+                    <div class="resumen-subtitulo d-flex align-items-center gap-1">
+                        <span>@clientesConDeuda.Count @(clientesConDeuda.Count == 1 ? "cliente con deuda" : "clientes con deuda")</span>
+                        <span class="ver-detalle-debt-hint">· Ver detalle</span>
                     </div>
                 </div>
                 <div class="resumen-icono-container icono-bg-danger">
@@ -53,12 +57,16 @@
         </div>
 
         <div class="col-12 col-md-4">
-            <div class="resumen-card h-100 d-flex justify-content-between align-items-center gap-3">
+            <div class="resumen-card resumen-card-clickable h-100 d-flex justify-content-between align-items-center gap-3"
+                 role="button"
+                 title="Ver quiénes pagaron esta semana"
+                 @onclick="AbrirCobradosSemana">
                 <div>
                     <div class="resumen-titulo text-uppercase mb-1">Cobrado esta semana</div>
                     <div class="resumen-valor mb-1">@(cargando ? "..." : FormatoMonedaHelper.FormatearMoneda(cobradoSemanaTotal))</div>
-                    <div class="resumen-subtitulo">
-                        @cobradoSemanaCantidad @(cobradoSemanaCantidad == 1 ? "pago registrado" : "pagos registrados")
+                    <div class="resumen-subtitulo d-flex align-items-center gap-1">
+                        <span>@cobradoSemanaCantidad @(cobradoSemanaCantidad == 1 ? "pago registrado" : "pagos registrados")</span>
+                        <span class="ver-detalle-hint">· Ver detalle</span>
                     </div>
                 </div>
                 <div class="resumen-icono-container icono-bg-success">
@@ -197,6 +205,185 @@
     </div>
 </div>
 
+@if (mostrarSaldosPorCobrar)
+{
+    var cantidadAtrasados = clientesConDeuda.Count(c => c.SemanasAtraso > 0);
+
+    <div class="modal-backdrop-custom" @onclick="CerrarSaldosPorCobrar"></div>
+    <div class="modal-dialog-custom" role="dialog" aria-modal="true" aria-labelledby="tituloSaldosPorCobrar">
+        <div class="modal-content-custom cobrados-modal-card" style="max-width: 720px;">
+            <div class="modal-header-custom d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h5 class="fw-bold mb-0 text-dark" id="tituloSaldosPorCobrar">Saldos por cobrar</h5>
+                        @if (cantidadAtrasados > 0)
+                        {
+                            <span class="home-pill home-pill-atrasado">
+                                <span class="home-pill-dot"></span>
+                                @(cantidadAtrasados == 1 ? "1 atrasado" : $"{cantidadAtrasados} atrasados")
+                            </span>
+                        }
+                    </div>
+                    <small class="text-muted">Clientes con deuda activa, fecha estimada de pago y estado</small>
+                </div>
+                <button type="button" class="btn-close-modal" aria-label="Cerrar" @onclick="CerrarSaldosPorCobrar">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div class="modal-body-custom cobrados-body-scroll p-0">
+                @if (cargando)
+                {
+                    <div class="empty-state py-5">Cargando clientes con deuda...</div>
+                }
+                else if (clientesConDeuda.Count == 0)
+                {
+                    <div class="empty-state py-5">No hay clientes con saldo pendiente.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0 cobrados-modal-table">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">CLIENTE</th>
+                                    <th>FECHA DE PAGO</th>
+                                    <th>ESTADO</th>
+                                    <th class="text-end pe-4">DEUDA</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var cli in ClientesConDeudaOrdenados)
+                                {
+                                    <tr>
+                                        <td class="ps-4 py-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="client-avatar">@ObtenerIniciales(cli.NombreCompleto)</div>
+                                                <div class="fw-bold text-dark">@cli.NombreCompleto</div>
+                                            </div>
+                                        </td>
+                                        <td class="text-nowrap">
+                                            @if (cli.FechaProximoPago.HasValue)
+                                            {
+                                                <div class="fw-semibold text-dark">@cli.FechaProximoPago.Value.ToString("dd/MM/yyyy")</div>
+                                                @if (cli.UltimoPagoFecha.HasValue)
+                                                {
+                                                    <small class="text-muted">Últ. pago: @cli.UltimoPagoFecha.Value.ToString("dd/MM")</small>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted small">Sin fecha</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <span class="home-pill @ObtenerClaseEstadoDeuda(cli)">
+                                                <span class="home-pill-dot"></span>
+                                                @ObtenerTextoEstadoDeuda(cli)
+                                            </span>
+                                        </td>
+                                        <td class="text-end pe-4 fw-bold deuda-monto-negativo text-nowrap">
+                                            @FormatoMonedaHelper.FormatearMoneda(cli.SaldoPendiente)
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+
+            <div class="modal-footer-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="small text-muted">
+                    @clientesConDeuda.Count @(clientesConDeuda.Count == 1 ? "cliente" : "clientes") ·
+                    <strong class="text-dark">Total: @FormatoMonedaHelper.FormatearMoneda(totalSaldosPorCobrar)</strong>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold px-3 py-2" style="border-radius: 8px;" @onclick="IrAPagosDesdeModal">
+                        Ir a Saldos Pendientes
+                    </button>
+                    <button type="button" class="btn btn-guardar-cliente" @onclick="CerrarSaldosPorCobrar">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (mostrarCobradosSemana)
+{
+    <div class="modal-backdrop-custom" @onclick="CerrarCobradosSemana"></div>
+    <div class="modal-dialog-custom" role="dialog" aria-modal="true" aria-labelledby="tituloCobradosSemana">
+        <div class="modal-content-custom cobrados-modal-card" style="max-width: 680px;">
+            <div class="modal-header-custom d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="fw-bold mb-0 text-dark" id="tituloCobradosSemana">Cobrado esta semana</h5>
+                    <small class="text-muted">Desde el lunes @InicioSemana.ToString("dd/MM") hasta hoy</small>
+                </div>
+                <button type="button" class="btn-close-modal" aria-label="Cerrar" @onclick="CerrarCobradosSemana">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div class="modal-body-custom cobrados-body-scroll p-0">
+                @if (cargandoCobradosSemana)
+                {
+                    <div class="empty-state py-5">Cargando pagos de la semana...</div>
+                }
+                else if (cobradosSemanaDetalle.Count == 0)
+                {
+                    <div class="empty-state py-5">Todavía no hay pagos registrados esta semana.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0 cobrados-modal-table">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">CLIENTE / OBRA</th>
+                                    <th>FECHA</th>
+                                    <th>MEDIO</th>
+                                    <th class="text-end pe-4">MONTO</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var pago in cobradosSemanaDetalle)
+                                {
+                                    <tr>
+                                        <td class="ps-4 py-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="client-avatar">@ObtenerIniciales(pago.NombreCliente)</div>
+                                                <div>
+                                                    <div class="fw-bold text-dark">@pago.NombreCliente</div>
+                                                    <small class="text-muted">@pago.Obra</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-nowrap">@pago.FechaPago.ToString("dd/MM/yyyy")</td>
+                                        <td>
+                                            <span class="badge badge-header-dinamico">@pago.MedioPago</span>
+                                        </td>
+                                        <td class="text-end pe-4 fw-bold cobro-monto-positivo text-nowrap">
+                                            @FormatoMonedaHelper.FormatearMoneda(pago.Monto)
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+
+            <div class="modal-footer-custom d-flex justify-content-between align-items-center">
+                <div class="small text-muted">
+                    @cobradosSemanaDetalle.Count @(cobradosSemanaDetalle.Count == 1 ? "pago" : "pagos") ·
+                    <strong class="text-dark">Total: @FormatoMonedaHelper.FormatearMoneda(cobradosSemanaDetalle.Sum(p => p.Monto))</strong>
+                </div>
+                <button type="button" class="btn btn-guardar-cliente" @onclick="CerrarCobradosSemana">Cerrar</button>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
     private bool cargando = true;
     private List<ClienteSaldoItem> clientesConDeuda = new();
@@ -288,6 +475,73 @@
         }
     }
 
+    private bool mostrarSaldosPorCobrar;
+    private bool mostrarCobradosSemana;
+    private bool cargandoCobradosSemana;
+    private List<CobroSemanaItem> cobradosSemanaDetalle = new();
+
+    private IEnumerable<ClienteSaldoItem> ClientesConDeudaOrdenados =>
+        clientesConDeuda
+            .OrderByDescending(c => c.SemanasAtraso)
+            .ThenBy(c => c.FechaProximoPago ?? DateTime.MaxValue)
+            .ThenByDescending(c => c.SaldoPendiente);
+
+    private void AbrirSaldosPorCobrar() => mostrarSaldosPorCobrar = true;
+    private void CerrarSaldosPorCobrar() => mostrarSaldosPorCobrar = false;
+
+    private void IrAPagosDesdeModal()
+    {
+        mostrarSaldosPorCobrar = false;
+        Nav.NavigateTo("/pagos");
+    }
+
+    private static string ObtenerClaseEstadoDeuda(ClienteSaldoItem c)
+    {
+        if (c.SemanasAtraso > 0) return "home-pill-atrasado";
+        if (string.Equals(c.EstadoSemanal, "Vence esta semana", StringComparison.OrdinalIgnoreCase)) return "home-pill-por-vencer";
+        return "home-pill-aldia";
+    }
+
+    private static string ObtenerTextoEstadoDeuda(ClienteSaldoItem c)
+    {
+        if (c.SemanasAtraso > 0)
+            return c.SemanasAtraso == 1 ? "Atrasado (1 sem.)" : $"Atrasado ({c.SemanasAtraso} sem.)";
+        if (!string.IsNullOrWhiteSpace(c.EstadoSemanal))
+            return c.EstadoSemanal;
+        return "Al día";
+    }
+
+    private static DateTime InicioSemana
+    {
+        get
+        {
+            var hoy = DateTime.Today;
+            var diff = (7 + (hoy.DayOfWeek - DayOfWeek.Monday)) % 7;
+            return hoy.AddDays(-diff);
+        }
+    }
+
+    private async Task AbrirCobradosSemana()
+    {
+        mostrarCobradosSemana = true;
+        cargandoCobradosSemana = true;
+        try
+        {
+            var resp = await Http.GetAsync<List<CobroSemanaItem>>("api/pagos/cobrados-semana/detalle");
+            cobradosSemanaDetalle = !resp.Error && resp.Dato != null ? resp.Dato : new();
+        }
+        catch
+        {
+            cobradosSemanaDetalle = new();
+        }
+        finally
+        {
+            cargandoCobradosSemana = false;
+        }
+    }
+
+    private void CerrarCobradosSemana() => mostrarCobradosSemana = false;
+
     private void IrAPagos() => Nav.NavigateTo("/pagos");
     private void IrAReservas() => Nav.NavigateTo("/reservas");
 
@@ -315,6 +569,17 @@
     {
         public decimal Total { get; set; }
         public int Cantidad { get; set; }
+    }
+
+    private sealed class CobroSemanaItem
+    {
+        public int Id { get; set; }
+        public int ClienteId { get; set; }
+        public string NombreCliente { get; set; } = string.Empty;
+        public DateTime FechaPago { get; set; }
+        public decimal Monto { get; set; }
+        public string MedioPago { get; set; } = string.Empty;
+        public string Obra { get; set; } = string.Empty;
     }
 
     private sealed class TrabajoResumenItem

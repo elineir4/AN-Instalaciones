@@ -1,81 +1,57 @@
 using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
+using Proyecto2026.BD.Datos;
+using Proyecto2026.Server.Seguridad;
 
-namespace Proyecto2026.Server.Pages
+namespace Proyecto2026.Server.Pages;
+
+[AllowAnonymous]
+public class LoginModel : PageModel
 {
-    [AllowAnonymous]
-    public class LoginModel : PageModel
+    private readonly AppDbContext _db;
+
+    public LoginModel(AppDbContext db) => _db = db;
+
+    [BindProperty] public string Usuario { get; set; } = string.Empty;
+    [BindProperty] public string Password { get; set; } = string.Empty;
+    [BindProperty] public bool Recordarme { get; set; }
+    public string? ErrorMessage { get; set; }
+
+    public IActionResult OnGet()
+        => User.Identity?.IsAuthenticated == true ? LocalRedirect("/") : Page();
+
+    public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
     {
-        private readonly IConfiguration _config;
+        var nombre = Usuario?.Trim();
+        var admin = string.IsNullOrWhiteSpace(nombre)
+            ? null
+            : await _db.Admins.AsNoTracking()
+                .FirstOrDefaultAsync(a => a.Activo && a.NombreUsuario.ToLower() == nombre.ToLower());
 
-        public LoginModel(IConfiguration config)
+        if (admin is null || !PasswordHelper.Verify(Password ?? string.Empty, admin.PasswordHash))
         {
-            _config = config;
-        }
-
-        [BindProperty]
-        public string Usuario { get; set; } = string.Empty;
-
-        [BindProperty]
-        public string Password { get; set; } = string.Empty;
-
-        [BindProperty]
-        public bool Recordarme { get; set; }
-
-        public string? ErrorMessage { get; set; }
-
-        public IActionResult OnGet()
-        {
-            if (User.Identity?.IsAuthenticated == true)
-            {
-                return LocalRedirect("/");
-            }
+            ErrorMessage = "Usuario o contraseña incorrectos.";
             return Page();
         }
 
-        public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
-        {
-            var expectedUser = _config["Auth:Usuario"];
-            var expectedPass = _config["Auth:Password"];
+        var claims = new List<Claim> { new(ClaimTypes.Name, admin.NombreUsuario) };
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme));
 
-            if (string.IsNullOrWhiteSpace(expectedUser) || string.IsNullOrWhiteSpace(expectedPass))
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            principal,
+            new AuthenticationProperties
             {
-                ErrorMessage = "Las credenciales no están configuradas en user-secrets (Auth:Usuario / Auth:Password).";
-                return Page();
-            }
+                IsPersistent = Recordarme,
+                ExpiresUtc = Recordarme ? DateTimeOffset.UtcNow.AddDays(30) : DateTimeOffset.UtcNow.AddHours(8)
+            });
 
-            var userMatches = string.Equals(Usuario?.Trim(), expectedUser, StringComparison.OrdinalIgnoreCase);
-            var passBytes = Encoding.UTF8.GetBytes(Password ?? string.Empty);
-            var expectedBytes = Encoding.UTF8.GetBytes(expectedPass);
-            var passMatches = passBytes.Length == expectedBytes.Length &&
-                              CryptographicOperations.FixedTimeEquals(passBytes, expectedBytes);
-
-            if (!userMatches || !passMatches)
-            {
-                ErrorMessage = "Usuario o contraseña incorrectos.";
-                return Page();
-            }
-
-            var claims = new List<Claim>
-            {
-                new(ClaimTypes.Name, expectedUser)
-            };
-            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-            var principal = new ClaimsPrincipal(identity);
-
-            await HttpContext.SignInAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme,
-                principal,
-                new AuthenticationProperties { IsPersistent = Recordarme });
-
-            var target = !string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl) ? returnUrl : "/";
-            return LocalRedirect(target);
-        }
+        var target = !string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl) ? returnUrl : "/";
+        return LocalRedirect(target);
     }
 }

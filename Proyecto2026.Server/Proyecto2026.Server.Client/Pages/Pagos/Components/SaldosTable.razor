@@ -5,7 +5,7 @@
         <thead class="saldos-thead">
             <tr>
                 <th scope="col" class="th-cliente">CLIENTE</th>
-                <th scope="col" class="th-saldo text-end">SALDO PENDIENTE</th>
+                <th scope="col" class="th-saldo text-end">PRESUPUESTO TOTAL</th>
                 <th scope="col" class="th-estado text-center">ESTADO</th>
                 <th scope="col" class="th-acciones text-end">ACCIONES</th>
             </tr>
@@ -51,7 +51,8 @@
                 {
                     <SaldoRow @key="cliente.Id"
                               Cliente="@cliente"
-                              OnRegistrarPago="@OnRegistrarPago" />
+                              OnRegistrarPago="@OnRegistrarPago"
+                              OnVerResumen="@OnVerResumen" />
                 }
             }
         </tbody>
@@ -61,6 +62,7 @@
 @code {
     [Parameter] public List<ClienteSaldoItem> Clientes { get; set; } = new();
     [Parameter] public EventCallback<ClienteSaldoItem> OnRegistrarPago { get; set; }
+    [Parameter] public EventCallback<ClienteSaldoItem> OnVerResumen { get; set; }
     [Parameter] public bool EstaFiltrado { get; set; } = false;
     [Parameter] public EventCallback OnLimpiarFiltro { get; set; }
 }

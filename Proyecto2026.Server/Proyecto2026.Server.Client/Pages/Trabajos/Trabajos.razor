@@ -114,8 +114,8 @@
             <span class="material-symbols-outlined trb-search-icon">search</span>
             <input type="text"
                    class="trb-search-input"
-                   placeholder="Buscar por obra, cliente o código..."
-                   aria-label="Buscar por obra, cliente o código"
+                   placeholder="Buscar por obra o cliente..."
+                   aria-label="Buscar por obra o cliente"
                    value="@terminoBusqueda"
                    @oninput="OnBusquedaInput" />
             @if (!string.IsNullOrWhiteSpace(terminoBusqueda))
@@ -181,7 +181,7 @@
                 <table class="table table-hover align-middle mb-0 trb-table">
                     <thead class="trb-thead">
                         <tr>
-                            <th scope="col">CÓDIGO / OBRA</th>
+                            <th scope="col">OBRA</th>
                             <th scope="col">CLIENTE</th>
                             <th scope="col">PRESUPUESTO</th>
                             <th scope="col">FECHAS</th>
@@ -229,27 +229,20 @@
                             @foreach (var trabajo in TrabajosPaginados)
                             {
                                 <tr class="trb-row" @key="trabajo.Id">
-                                    <!-- Código / Obra -->
+                                    <!-- Obra -->
                                     <td>
-                                        <div class="d-flex align-items-center gap-3">
-                                            <span class="trb-code-badge">#TRB-@trabajo.Id</span>
-                                            <div>
-                                                <div class="trb-obra-name">@trabajo.NombreObra</div>
-                                                @if (trabajo.ReservaId.HasValue)
-                                                {
-                                                    <div class="trb-obra-sub">Reserva #@trabajo.ReservaId</div>
-                                                }
-                                            </div>
+                                        <div>
+                                            <div class="trb-obra-name">@trabajo.NombreObra</div>
+                                            @if (trabajo.ReservaId.HasValue)
+                                            {
+                                                <div class="trb-obra-sub">Reserva #@trabajo.ReservaId</div>
+                                            }
                                         </div>
                                     </td>
 
                                     <!-- Cliente -->
                                     <td>
                                         <div class="trb-cliente-name">@trabajo.NombreClienteCompleto</div>
-                                        @if (!string.IsNullOrWhiteSpace(trabajo.Cliente?.Telefono))
-                                        {
-                                            <div class="trb-cliente-sub">@trabajo.Cliente.Telefono</div>
-                                        }
                                     </td>
 
                                     <!-- Presupuesto -->
@@ -422,7 +415,7 @@
             </div>
             <div class="trb-modal-body">
                 <p class="mb-0 text-secondary">
-                    ¿Confirmás que querés eliminar la obra <strong class="text-dark">#TRB-@trabajoAEliminar.Id · @trabajoAEliminar.NombreObra</strong>?
+                    ¿Confirmás que querés eliminar la obra <strong class="text-dark">@trabajoAEliminar.NombreObra</strong>?
                     @if (trabajoAEliminar.TienePlano)
                     {
                         <span> También se eliminará el plano adjunto.</span>

@@ -130,7 +130,7 @@
                     <option value="0">Todos los trabajos</option>
                     @foreach (var t in listaTrabajos)
                     {
-                        <option value="@t.Id">#TRB-@t.Id · @t.NombreObra</option>
+                        <option value="@t.Id">@t.NombreObra</option>
                     }
                 </select>
                 @if (HayFiltrosActivos)
@@ -224,7 +224,7 @@
                                     </td>
                                     <td>
                                         <span class="mat-obra-pill @(item.Trabajo?.EstaFinalizado == true ? "mat-obra-emerald" : "mat-obra-blue")">
-                                            #TRB-@item.TrabajoId @item.NombreObra
+                                            @item.NombreObra
                                         </span>
                                     </td>
                                     <td>
@@ -292,7 +292,7 @@
                 <div class="mat-modal-body">
                     <p class="mb-0 text-secondary">
                         ¿Confirmás que querés eliminar <strong class="text-dark">@materialAEliminar.NombreMaterial</strong>
-                        de la obra <strong class="text-dark">#TRB-@materialAEliminar.TrabajoId @materialAEliminar.NombreObra</strong>?
+                        de la obra <strong class="text-dark">@materialAEliminar.NombreObra</strong>?
                     </p>
                 </div>
                 <div class="mat-modal-footer">

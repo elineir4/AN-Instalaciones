@@ -6,8 +6,7 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
 		<NuGetAudit>false</NuGetAudit>
-	  <UserSecretsId>c69c0821-47e1-4cfb-b066-bae032a8639d</UserSecretsId>
-  </PropertyGroup>
+	</PropertyGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\Proyecto2026.BD\Proyecto2026.BD.csproj" />
