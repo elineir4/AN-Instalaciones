@@ -231,13 +231,7 @@
                                 <tr class="trb-row" @key="trabajo.Id">
                                     <!-- Obra -->
                                     <td>
-                                        <div>
-                                            <div class="trb-obra-name">@trabajo.NombreObra</div>
-                                            @if (trabajo.ReservaId.HasValue)
-                                            {
-                                                <div class="trb-obra-sub">Reserva #@trabajo.ReservaId</div>
-                                            }
-                                        </div>
+                                        <div class="trb-obra-name">@trabajo.NombreObra</div>
                                     </td>
 
                                     <!-- Cliente -->
@@ -248,18 +242,6 @@
                                     <!-- Presupuesto -->
                                     <td>
                                         <span class="trb-monto">@FormatoMonedaHelper.FormatearMoneda(trabajo.Presupuesto)</span>
-                                        @if (pagadoPorTrabajo.TryGetValue(trabajo.Id, out var pagado) && pagado > 0)
-                                        {
-                                            var restante = Math.Max(0m, trabajo.Presupuesto - pagado);
-                                            if (restante == 0 && trabajo.Presupuesto > 0)
-                                            {
-                                                <div class="trb-pago-saldado">✓ Saldado</div>
-                                            }
-                                            else
-                                            {
-                                                <div class="trb-pago-restante">Resta: @FormatoMonedaHelper.FormatearMoneda(restante)</div>
-                                            }
-                                        }
                                     </td>
 
                                     <!-- Fechas -->

@@ -13,12 +13,34 @@
 
             <div class="topbar-right">
                 <button type="button"
-                        class="theme-toggle-btn @(esModoOscuro ? "is-dark" : "")"
+                        class="theme-switch @(esModoOscuro ? "is-dark" : "")"
+                        role="switch"
+                        aria-checked="@esModoOscuro.ToString().ToLowerInvariant()"
                         title="@(esModoOscuro ? "Cambiar a fondo claro" : "Cambiar a fondo oscuro")"
                         aria-label="@(esModoOscuro ? "Cambiar a fondo claro" : "Cambiar a fondo oscuro")"
                         @onclick="AlternarTemaAsync">
-                    <span class="material-symbols-outlined">
-                        @(esModoOscuro ? "flashlight_on" : "flashlight_off")
+                    <span class="theme-switch-track">
+                        <span class="theme-stars" aria-hidden="true">
+                            <span class="star star-1"></span>
+                            <span class="star star-2"></span>
+                            <span class="star star-3"></span>
+                        </span>
+                        <span class="theme-clouds" aria-hidden="true">
+                            <span class="cloud cloud-1"></span>
+                            <span class="cloud cloud-2"></span>
+                        </span>
+                        <span class="theme-switch-thumb" aria-hidden="true">
+                            <svg class="theme-orb-svg" viewBox="0 0 24 24" width="20" height="20">
+                                <defs>
+                                    <mask id="topbarMoonMask">
+                                        <rect width="24" height="24" fill="white" />
+                                        <circle class="moon-cutout" cx="12" cy="12" r="9" fill="black" />
+                                    </mask>
+                                </defs>
+                                <circle class="orb-rim" cx="12" cy="12" r="10" mask="url(#topbarMoonMask)" />
+                                <circle class="orb-core" cx="11.4" cy="11.4" r="9.4" mask="url(#topbarMoonMask)" />
+                            </svg>
+                        </span>
                     </span>
                 </button>
                 <div class="topbar-divider"></div>

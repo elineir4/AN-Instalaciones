@@ -524,6 +524,57 @@
     max-width: 460px;
 }
 
+::deep .res-modal-dialog-lg {
+    max-width: 780px;
+}
+
+::deep .res-presupuesto-modal-card {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 2rem);
+}
+
+::deep .res-presupuesto-scroll {
+    overflow-y: auto;
+    max-height: 68vh;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+::deep .res-presupuesto-scroll::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+::deep .res-pres-block,
+::deep .res-pres-section {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+}
+
+::deep .res-pres-block-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #0f4c81;
+    margin-bottom: 0.65rem;
+}
+
+.res-action-pdf {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+}
+
+.res-action-pdf:hover {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
 ::deep .res-modal-content {
     background-color: #ffffff;
     border-radius: 0.75rem;

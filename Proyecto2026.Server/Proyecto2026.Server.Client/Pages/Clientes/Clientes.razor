@@ -334,7 +334,7 @@
     /// <summary>
     /// Texto del pill verde cuando el saldo no es mayor a cero.
     /// </summary>
-    private static string TextoAlDia(decimal saldo) => saldo == 0 ? "$ 0 (Al día)" : $"{FormatoMonto(saldo)} (Al día)";
+    private static string TextoAlDia(decimal saldo) => saldo == 0 ? "Al día" : $"{FormatoMonto(saldo)} (Al día)";
 
     private static string InicialesCliente(ClienteSaldoItem cliente)
     {

@@ -43,7 +43,7 @@ namespace Proyecto2026.BD.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Admins");
+                    b.ToTable("Admins", (string)null);
                 });
 
             modelBuilder.Entity("Proyecto2026.BD.Datos.Entity.Cliente", b =>
@@ -73,7 +73,7 @@ namespace Proyecto2026.BD.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Clientes");
+                    b.ToTable("Clientes", (string)null);
                 });
 
             modelBuilder.Entity("Proyecto2026.BD.Datos.Entity.Empleado", b =>
@@ -103,7 +103,7 @@ namespace Proyecto2026.BD.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Empleados");
+                    b.ToTable("Empleados", (string)null);
                 });
 
             modelBuilder.Entity("Proyecto2026.BD.Datos.Entity.Material", b =>
@@ -141,7 +141,7 @@ namespace Proyecto2026.BD.Migrations
 
                     b.HasIndex("TrabajoId");
 
-                    b.ToTable("Materiales");
+                    b.ToTable("Materiales", (string)null);
                 });
 
             modelBuilder.Entity("Proyecto2026.BD.Datos.Entity.Pago", b =>
@@ -174,7 +174,7 @@ namespace Proyecto2026.BD.Migrations
 
                     b.HasIndex("TrabajoId");
 
-                    b.ToTable("Pagos");
+                    b.ToTable("Pagos", (string)null);
                 });
 
             modelBuilder.Entity("Proyecto2026.BD.Datos.Entity.PagoEmpleado", b =>
@@ -207,7 +207,7 @@ namespace Proyecto2026.BD.Migrations
 
                     b.HasIndex("TrabajoId");
 
-                    b.ToTable("PagosEmpleados");
+                    b.ToTable("PagosEmpleados", (string)null);
                 });
 
             modelBuilder.Entity("Proyecto2026.BD.Datos.Entity.Reserva", b =>
@@ -241,11 +241,14 @@ namespace Proyecto2026.BD.Migrations
                     b.Property<bool>("MontoSumadoAlSaldo")
                         .HasColumnType("bit");
 
+                    b.Property<string>("PresupuestoJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ClienteId");
 
-                    b.ToTable("Reservas");
+                    b.ToTable("Reservas", (string)null);
                 });
 
             modelBuilder.Entity("Proyecto2026.BD.Datos.Entity.Trabajo", b =>
@@ -285,7 +288,7 @@ namespace Proyecto2026.BD.Migrations
 
                     b.HasIndex("ReservaId");
 
-                    b.ToTable("Trabajos");
+                    b.ToTable("Trabajos", (string)null);
                 });
 
             modelBuilder.Entity("Proyecto2026.BD.Datos.Entity.TrabajoEmpleado", b =>
@@ -311,7 +314,7 @@ namespace Proyecto2026.BD.Migrations
 
                     b.HasIndex("TrabajoId");
 
-                    b.ToTable("TrabajosEmpleados");
+                    b.ToTable("TrabajosEmpleados", (string)null);
                 });
 
             modelBuilder.Entity("Proyecto2026.BD.Datos.Entity.Material", b =>

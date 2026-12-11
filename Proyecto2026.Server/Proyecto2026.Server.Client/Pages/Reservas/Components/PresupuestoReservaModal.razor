@@ -1,0 +1,306 @@
+@using Proyecto2026.Shared.DTO
+@using Proyecto2026.Server.Client.Helpers
+@using Proyecto2026.Servicios.ServicioHTTP
+@inject IHttpService Http
+@inject IJSRuntime JS
+
+@if (Visible && Reserva != null)
+{
+    <div class="res-modal-backdrop" @onclick="Cerrar"></div>
+    <div class="res-modal-dialog res-modal-dialog-lg" role="dialog" aria-modal="true" aria-labelledby="tituloModalPresupuesto">
+        <div class="res-modal-content res-presupuesto-modal-card">
+            <!-- Encabezado -->
+            <div class="res-modal-header">
+                <div>
+                    <h5 class="res-modal-title" id="tituloModalPresupuesto">Presupuesto PDF de la Reserva</h5>
+                    <span class="res-modal-subtitle">
+                        Editá cualquier dato o sección y descargá el PDF actualizado
+                    </span>
+                </div>
+                <button type="button" class="res-modal-close" @onclick="Cerrar" aria-label="Cerrar" disabled="@guardando">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <!-- Cuerpo scrolleable -->
+            <div class="res-modal-body res-presupuesto-scroll">
+                @if (cargando)
+                {
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary spinner-border-sm mb-2" role="status"></div>
+                        <div class="small text-muted">Cargando presupuesto...</div>
+                    </div>
+                }
+                else
+                {
+                    @if (!string.IsNullOrWhiteSpace(errorMensaje))
+                    {
+                        <div class="res-alert-error mb-3" role="alert">
+                            <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
+                            <span>@errorMensaje</span>
+                        </div>
+                    }
+
+                    <!-- Datos generales -->
+                    <div class="res-pres-block mb-3">
+                        <div class="res-pres-block-title">Datos del encabezado</div>
+                        <div class="row g-2">
+                            <div class="col-12 col-md-5">
+                                <label class="res-label">Lugar y fecha</label>
+                                <input type="text" class="res-input" @bind="modelo.LugarFecha" placeholder="ej. Córdoba, febrero 2026" disabled="@guardando" />
+                            </div>
+                            <div class="col-12 col-md-7">
+                                <label class="res-label">Título del presupuesto</label>
+                                <input type="text" class="res-input" @bind="modelo.Titulo" placeholder="Presupuesto de instalaciones (colocación de artefactos)" disabled="@guardando" />
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="res-label">Obra</label>
+                                <input type="text" class="res-input" @bind="modelo.Obra" placeholder="ej. Talerito Housing" disabled="@guardando" />
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="res-label">Ubicación</label>
+                                <input type="text" class="res-input" @bind="modelo.Ubicacion" placeholder="ej. Villa Allende" disabled="@guardando" />
+                            </div>
+                        </div>
+                    </div>
+
+                  
+
+                    @for (int i = 0; i < modelo.Secciones.Count; i++)
+                    {
+                        var idx = i;
+                        var sec = modelo.Secciones[idx];
+                        <div class="res-pres-section mb-3" @key="idx">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="small fw-bold text-muted">SECCIÓN @(idx + 1)</span>
+                                @if (modelo.Secciones.Count > 1)
+                                {
+                                    <button type="button"
+                                            class="res-action-btn res-action-delete"
+                                            title="Quitar sección"
+                                            @onclick="() => EliminarSeccion(idx)"
+                                            disabled="@guardando">
+                                        <span class="material-symbols-outlined" style="font-size: 16px;">delete</span>
+                                    </button>
+                                }
+                            </div>
+
+                            <div class="row g-2">
+                                <div class="col-12 col-md-6">
+                                    <label class="res-label">Título de la sección</label>
+                                    <input type="text" class="res-input" @bind="sec.Titulo" placeholder="ej. Instalación de Artefactos:" disabled="@guardando" />
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="res-label">Subtítulo</label>
+                                    <input type="text" class="res-input" @bind="sec.Subtitulo" placeholder="Se realizarán los siguientes trabajos por vivienda." disabled="@guardando" />
+                                </div>
+                                <div class="col-12">
+                                    <label class="res-label">Trabajos incluidos <span class="text-muted fw-normal">(uno por renglón)</span></label>
+                                    <textarea class="res-input"
+                                              rows="4"
+                                              @bind="sec.TrabajosTexto"
+                                              placeholder="Colocación de 3 inodoros de pie.&#10;Colocación de 2 bidet de pie.&#10;Armado de 2 duchas."
+                                              disabled="@guardando"></textarea>
+                                </div>
+                                <div class="col-12 col-md-7">
+                                    <label class="res-label">Texto del total</label>
+                                    <input type="text" class="res-input" @bind="sec.EtiquetaTotal" placeholder="Total, de mano de obra por vivienda" disabled="@guardando" />
+                                </div>
+                                <div class="col-12 col-md-5">
+                                    <label class="res-label">Monto ($)</label>
+                                    <input type="number" step="0.01" min="0" class="res-input" @bind="sec.Monto" disabled="@guardando" />
+                                </div>
+                                <div class="col-12">
+                                    <label class="res-label">Nota de actualización <span class="text-muted fw-normal">(opcional)</span></label>
+                                    <input type="text" class="res-input" @bind="sec.NotaActualizacion" placeholder="(Este precio será actualizado por el índice del costo de la construcción)" disabled="@guardando" />
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- No incluye, Instalador y Notas -->
+                    <div class="res-pres-block">
+                        <div class="res-pres-block-title">Exclusiones, instalador y notas al pie</div>
+                        <div class="row g-2">
+                            <div class="col-12 col-md-6">
+                                <label class="res-label">Título "No incluye"</label>
+                                <input type="text" class="res-input" @bind="modelo.NoIncluyeTitulo" disabled="@guardando" />
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="res-label">Instalador y teléfono</label>
+                                <input type="text" class="res-input" @bind="modelo.Instalador" disabled="@guardando" />
+                            </div>
+                            <div class="col-12">
+                                <label class="res-label">Ítems que no incluye <span class="text-muted fw-normal">(uno por renglón)</span></label>
+                                <textarea class="res-input" rows="2" @bind="modelo.NoIncluyeTexto" disabled="@guardando"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="res-label">Nota de validez</label>
+                                <input type="text" class="res-input" @bind="modelo.NotaValidez" disabled="@guardando" />
+                            </div>
+                            <div class="col-12">
+                                <label class="res-label">Nota sobre trabajos extras</label>
+                                <textarea class="res-input" rows="2" @bind="modelo.NotaExtras" disabled="@guardando"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Pie con total y acciones -->
+            <div class="res-modal-footer justify-content-between align-items-center flex-wrap gap-2">
+                <div class="small text-muted">
+                    Total secciones:
+                    <strong class="text-dark">@FormatoMonedaHelper.FormatearMoneda(TotalSecciones)</strong>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <button type="button" class="res-btn-secondary" @onclick="Cerrar" disabled="@guardando">
+                        Cerrar
+                    </button>
+                    <button type="button" class="res-btn-secondary" @onclick="() => GuardarAsync(descargarDespues: false)" disabled="@(guardando || cargando)">
+                        @(guardando && !descargando ? "Guardando..." : "Guardar")
+                    </button>
+                    <button type="button" class="res-btn-primary" @onclick="() => GuardarAsync(descargarDespues: true)" disabled="@(guardando || cargando)">
+                        <span class="material-symbols-outlined" style="font-size: 18px;">picture_as_pdf</span>
+                        <span>@(descargando ? "Generando PDF..." : "Guardar y Descargar PDF")</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Visible { get; set; }
+    [Parameter] public EventCallback<bool> VisibleChanged { get; set; }
+    [Parameter] public ReservaDTO? Reserva { get; set; }
+    [Parameter] public EventCallback<string> OnPresupuestoGuardado { get; set; }
+
+    private PresupuestoReservaDTO modelo = new();
+    private bool cargando;
+    private bool guardando;
+    private bool descargando;
+    private string? errorMensaje;
+    private int ultimaReservaCargadaId;
+    private bool visibleAnterior;
+
+    private decimal TotalSecciones => modelo.Secciones.Sum(s => s.Monto);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Visible && Reserva != null && (!visibleAnterior || ultimaReservaCargadaId != Reserva.Id))
+        {
+            visibleAnterior = true;
+            ultimaReservaCargadaId = Reserva.Id;
+            await CargarPresupuestoAsync(Reserva.Id);
+        }
+        else if (!Visible)
+        {
+            visibleAnterior = false;
+        }
+    }
+
+    private async Task CargarPresupuestoAsync(int reservaId)
+    {
+        cargando = true;
+        errorMensaje = null;
+
+        try
+        {
+            var resp = await Http.GetAsync<PresupuestoReservaDTO>($"api/Reservas/{reservaId}/presupuesto");
+            if (resp.Error || resp.Dato == null)
+            {
+                errorMensaje = await HttpErrorHelper.ObtenerMensajeError(resp);
+                modelo = new PresupuestoReservaDTO();
+            }
+            else
+            {
+                modelo = resp.Dato;
+                modelo.Secciones ??= new List<PresupuestoSeccionDTO>();
+                if (modelo.Secciones.Count == 0)
+                {
+                    AgregarSeccion();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMensaje = $"No se pudo cargar el presupuesto: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void AgregarSeccion()
+    {
+        modelo.Secciones.Add(new PresupuestoSeccionDTO
+        {
+            Titulo = "Instalación de Artefactos:",
+            Subtitulo = "Se realizarán los siguientes trabajos por vivienda.",
+            TrabajosTexto = string.Empty,
+            EtiquetaTotal = "Total, de mano de obra por vivienda",
+            Monto = 0m,
+            NotaActualizacion = "(Este precio será actualizado por el índice del costo de la construcción)"
+        });
+    }
+
+    private void EliminarSeccion(int index)
+    {
+        if (index >= 0 && index < modelo.Secciones.Count && modelo.Secciones.Count > 1)
+        {
+            modelo.Secciones.RemoveAt(index);
+        }
+    }
+
+    private async Task GuardarAsync(bool descargarDespues)
+    {
+        if (Reserva == null || guardando) return;
+
+        guardando = true;
+        descargando = descargarDespues;
+        errorMensaje = null;
+
+        try
+        {
+            var resp = await Http.PutAsync<PresupuestoReservaDTO, PresupuestoReservaDTO>(
+                $"api/Reservas/{Reserva.Id}/presupuesto",
+                modelo);
+
+            if (resp.Error)
+            {
+                errorMensaje = await HttpErrorHelper.ObtenerMensajeError(resp);
+                return;
+            }
+
+            if (descargarDespues)
+            {
+                var urlPdf = $"api/Reservas/{Reserva.Id}/presupuesto-pdf?t={DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
+                await JS.InvokeVoidAsync("open", urlPdf, "_blank");
+                await OnPresupuestoGuardado.InvokeAsync("Presupuesto guardado y descargado en PDF.");
+            }
+            else
+            {
+                await OnPresupuestoGuardado.InvokeAsync("Presupuesto guardado correctamente.");
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMensaje = $"Error al guardar el presupuesto: {ex.Message}";
+        }
+        finally
+        {
+            guardando = false;
+            descargando = false;
+        }
+    }
+
+    private async Task Cerrar()
+    {
+        if (guardando) return;
+        Visible = false;
+        await VisibleChanged.InvokeAsync(false);
+    }
+}

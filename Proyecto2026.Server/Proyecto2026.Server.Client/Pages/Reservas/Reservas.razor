@@ -225,9 +225,6 @@
                                             <span class="material-symbols-outlined res-fecha-icon">schedule</span>
                                             <span>@reserva.FechaInicio.ToString("dd/MM/yyyy - HH:mm") hs</span>
                                         </div>
-                                        <div class="res-fecha-sub">
-                                            Reserva #@reserva.Id
-                                        </div>
                                     </td>
 
                                     <!-- Motivo / Servicio -->
@@ -285,6 +282,18 @@
                                     <td class="text-end">
                                         <div class="res-actions">
                                             <button type="button"
+                                                    class="res-action-btn res-action-pdf"
+                                                    title="Editar y descargar presupuesto PDF"
+                                                    @onclick="() => AbrirModalPresupuesto(reserva)">
+                                                <span class="material-symbols-outlined" style="font-size: 17px;">picture_as_pdf</span>
+                                            </button>
+                                            <button type="button"
+                                                    class="res-action-btn"
+                                                    title="Editar reserva"
+                                                    @onclick="() => AbrirModalEditar(reserva)">
+                                                <span class="material-symbols-outlined" style="font-size: 17px;">edit</span>
+                                            </button>
+                                            <button type="button"
                                                     class="res-action-btn res-action-delete"
                                                     title="Eliminar reserva"
                                                     @onclick="() => SolicitarEliminar(reserva)">
@@ -316,6 +325,11 @@
                        ReservaEditar="@reservaEnEdicion"
                        Clientes="@listaClientes"
                        OnReservaGuardada="OnOperacionExitosa" />
+
+    <!-- Modal Editar y Descargar Presupuesto PDF -->
+    <PresupuestoReservaModal @bind-Visible="mostrarModalPresupuesto"
+                             Reserva="@reservaPresupuesto"
+                             OnPresupuestoGuardado="OnPresupuestoGuardado" />
 
     <!-- Modal Convertir a Trabajo -->
     <ConvertirTrabajoModal @bind-Visible="mostrarModalConvertir"
@@ -383,6 +397,8 @@
     // Modales
     private bool mostrarModalReserva;
     private ReservaDTO? reservaEnEdicion;
+    private bool mostrarModalPresupuesto;
+    private ReservaDTO? reservaPresupuesto;
 
     private bool mostrarModalConvertir;
     private ReservaDTO? reservaAConvertir;
@@ -616,6 +632,23 @@
     {
         reservaEnEdicion = null;
         mostrarModalReserva = true;
+    }
+
+    private void AbrirModalEditar(ReservaDTO reserva)
+    {
+        reservaEnEdicion = reserva;
+        mostrarModalReserva = true;
+    }
+
+    private void AbrirModalPresupuesto(ReservaDTO reserva)
+    {
+        reservaPresupuesto = reserva;
+        mostrarModalPresupuesto = true;
+    }
+
+    private void OnPresupuestoGuardado(string mensaje)
+    {
+        MostrarToast("Presupuesto listo", mensaje, false);
     }
 
     private void AbrirModalConvertir(ReservaDTO reserva)

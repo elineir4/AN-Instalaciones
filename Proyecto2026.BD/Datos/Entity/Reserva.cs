@@ -13,6 +13,7 @@ public class Reserva : EntityBase
     public DateTime FechaInicio { get; set; }
     public decimal Monto { get; set; }
     public bool MontoSumadoAlSaldo { get; set; }
+    public string? PresupuestoJson { get; set; }
     public int ClienteId { get; set; }
     public Cliente Cliente { get; set; }
 

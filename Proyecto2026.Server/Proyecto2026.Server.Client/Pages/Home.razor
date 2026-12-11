@@ -76,12 +76,16 @@
         </div>
 
         <div class="col-12 col-md-4">
-            <div class="resumen-card h-100 d-flex justify-content-between align-items-center gap-3">
+            <div class="resumen-card resumen-card-clickable-primary h-100 d-flex justify-content-between align-items-center gap-3"
+                 role="button"
+                 title="Ver listado de obras activas en curso"
+                 @onclick="AbrirObrasEnCurso">
                 <div>
                     <div class="resumen-titulo text-uppercase mb-1">Obras en curso</div>
-                    <div class="resumen-valor mb-1">@(cargando ? "..." : obrasEnCursoCount.ToString())</div>
-                    <div class="resumen-subtitulo">
-                        @(obrasEnCursoCount == 1 ? "1 obra activa" : $"{obrasEnCursoCount} obras activas")
+                    <div class="resumen-valor mb-1">@(cargando ? "..." : obrasActivas.Count.ToString())</div>
+                    <div class="resumen-subtitulo d-flex align-items-center gap-1">
+                        <span>@(obrasActivas.Count == 1 ? "1 obra activa" : $"{obrasActivas.Count} obras activas")</span>
+                        <span class="ver-detalle-primary-hint">· Ver detalle</span>
                     </div>
                 </div>
                 <div class="resumen-icono-container icono-bg-primary">
@@ -309,6 +313,85 @@
     </div>
 }
 
+@if (mostrarObrasEnCurso)
+{
+    <div class="modal-backdrop-custom" @onclick="CerrarObrasEnCurso"></div>
+    <div class="modal-dialog-custom" role="dialog" aria-modal="true" aria-labelledby="tituloObrasEnCurso">
+        <div class="modal-content-custom cobrados-modal-card" style="max-width: 720px;">
+            <div class="modal-header-custom d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h5 class="fw-bold mb-0 text-dark" id="tituloObrasEnCurso">Obras en curso</h5>
+                        <span class="home-pill home-pill-aldia">
+                            <span class="home-pill-dot"></span>
+                            @(obrasActivas.Count == 1 ? "1 activa" : $"{obrasActivas.Count} activas")
+                        </span>
+                    </div>
+                    <small class="text-muted">Trabajos actualmente en ejecución</small>
+                </div>
+                <button type="button" class="btn-close-modal" aria-label="Cerrar" @onclick="CerrarObrasEnCurso">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div class="modal-body-custom cobrados-body-scroll p-0">
+                @if (cargando)
+                {
+                    <div class="empty-state py-5">Cargando obras activas...</div>
+                }
+                else if (obrasActivas.Count == 0)
+                {
+                    <div class="empty-state py-5">No hay obras en curso en este momento.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0 cobrados-modal-table">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">OBRA</th>
+                                    <th>CLIENTE</th>
+                                    <th>INICIO</th>
+                                    <th class="text-end pe-4">PRESUPUESTO</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var obra in obrasActivas)
+                                {
+                                    <tr>
+                                        <td class="ps-4 py-3">
+                                            <div class="fw-bold text-dark">@obra.NombreObra</div>
+                                            <small class="text-muted">@(obra.TienePlano ? "Con plano cargado" : "Sin plano cargado")</small>
+                                        </td>
+                                        <td class="text-dark">@obra.NombreClienteCompleto</td>
+                                        <td class="text-nowrap">@obra.FechaInicio.ToString("dd/MM/yyyy")</td>
+                                        <td class="text-end pe-4 fw-bold text-dark text-nowrap">
+                                            @FormatoMonedaHelper.FormatearMoneda(obra.Presupuesto)
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+
+            <div class="modal-footer-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="small text-muted">
+                    @obrasActivas.Count @(obrasActivas.Count == 1 ? "obra activa" : "obras activas") ·
+                    <strong class="text-dark">Presupuestado: @FormatoMonedaHelper.FormatearMoneda(obrasActivas.Sum(o => o.Presupuesto))</strong>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold px-3 py-2" style="border-radius: 8px;" @onclick="IrATrabajosDesdeModal">
+                        Ir a Trabajos y Planos
+                    </button>
+                    <button type="button" class="btn btn-guardar-cliente" @onclick="CerrarObrasEnCurso">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
 @if (mostrarCobradosSemana)
 {
     <div class="modal-backdrop-custom" @onclick="CerrarCobradosSemana"></div>
@@ -390,7 +473,7 @@
     private decimal totalSaldosPorCobrar = 0m;
     private decimal cobradoSemanaTotal = 0m;
     private int cobradoSemanaCantidad = 0;
-    private int obrasEnCursoCount = 0;
+    private List<TrabajoItem> obrasActivas = new();
     private List<ReservaDTO> proximosTurnos = new();
     private int totalTurnosAgendados = 0;
 
@@ -459,15 +542,18 @@
 
         try
         {
-            var respTrabajos = await Http.GetAsync<List<TrabajoResumenItem>>("api/trabajos");
+            var respTrabajos = await Http.GetAsync<List<TrabajoItem>>("api/trabajos");
             if (!respTrabajos.Error && respTrabajos.Dato != null)
             {
-                obrasEnCursoCount = respTrabajos.Dato.Count(t => !t.Finalizado);
+                obrasActivas = respTrabajos.Dato
+                    .Where(t => !t.EstaFinalizado)
+                    .OrderByDescending(t => t.FechaInicio)
+                    .ToList();
             }
         }
         catch
         {
-            obrasEnCursoCount = 0;
+            obrasActivas = new();
         }
         finally
         {
@@ -476,6 +562,7 @@
     }
 
     private bool mostrarSaldosPorCobrar;
+    private bool mostrarObrasEnCurso;
     private bool mostrarCobradosSemana;
     private bool cargandoCobradosSemana;
     private List<CobroSemanaItem> cobradosSemanaDetalle = new();
@@ -493,6 +580,15 @@
     {
         mostrarSaldosPorCobrar = false;
         Nav.NavigateTo("/pagos");
+    }
+
+    private void AbrirObrasEnCurso() => mostrarObrasEnCurso = true;
+    private void CerrarObrasEnCurso() => mostrarObrasEnCurso = false;
+
+    private void IrATrabajosDesdeModal()
+    {
+        mostrarObrasEnCurso = false;
+        Nav.NavigateTo("/trabajos");
     }
 
     private static string ObtenerClaseEstadoDeuda(ClienteSaldoItem c)

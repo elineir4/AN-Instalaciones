@@ -259,7 +259,8 @@ html[data-theme="dark"] .trb-pago-restante,
 html[data-theme="dark"] .trb-plano-icon,
 html[data-theme="dark"] .trb-plano-action,
 html[data-theme="dark"] .trb-file-icon,
-html[data-theme="dark"] .pe-btn-link {
+html[data-theme="dark"] .pe-btn-link,
+html[data-theme="dark"] .ver-detalle-primary-hint {
     color: #60a5fa !important;
 }
 
@@ -718,10 +719,27 @@ html[data-theme="dark"] .pe-operario-box,
 html[data-theme="dark"] .pe-recibo-box,
 html[data-theme="dark"] .pe2-recibo-grid,
 html[data-theme="dark"] .res-info-banner,
+html[data-theme="dark"] .res-pres-block,
+html[data-theme="dark"] .res-pres-section,
 html[data-theme="dark"] .trb-file-drop {
     background-color: #162338 !important;
     border-color: #243757 !important;
     color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .res-pres-block-title {
+    color: #60a5fa !important;
+}
+
+html[data-theme="dark"] .res-action-pdf {
+    background-color: rgba(59, 130, 246, 0.16) !important;
+    border-color: rgba(96, 165, 250, 0.35) !important;
+    color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .res-action-pdf:hover {
+    background-color: rgba(59, 130, 246, 0.28) !important;
+    color: #ffffff !important;
 }
 
 html[data-theme="dark"] .trb-file-drop:hover {

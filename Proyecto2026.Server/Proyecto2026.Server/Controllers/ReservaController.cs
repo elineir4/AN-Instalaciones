@@ -1,6 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Globalization;
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
 using Proyecto2026.BD.Datos.Entity;
 using Proyecto2026.Repositorio.Repositorios;
+using Proyecto2026.Server.Reportes;
 using Proyecto2026.Shared.DTO;
 
 namespace Proyecto2026.Server.Controllers;
@@ -279,6 +282,107 @@ public class ReservaController : ControllerBase
             trabajoId = trabajoCreado.Id,
             mensaje = $"Reserva #{id} confirmada y convertida en trabajo #TRB-{trabajoCreado.Id}."
         });
+    }
+
+    // GET api/Reservas/5/presupuesto
+    [HttpGet("{id:int}/presupuesto")]
+    public async Task<ActionResult<PresupuestoReservaDTO>> ObtenerPresupuesto(int id)
+    {
+        var reserva = await repositorio.ObtenerPorIdAsync(id);
+        if (reserva == null)
+            return NotFound($"No existe la reserva con id {id}.");
+
+        return Ok(ObtenerOCrearPresupuesto(reserva));
+    }
+
+    // PUT api/Reservas/5/presupuesto
+    [HttpPut("{id:int}/presupuesto")]
+    public async Task<ActionResult<PresupuestoReservaDTO>> GuardarPresupuesto(int id, [FromBody] PresupuestoReservaDTO dto)
+    {
+        var reserva = await repositorio.ObtenerPorIdAsync(id);
+        if (reserva == null)
+            return NotFound($"No existe la reserva con id {id}.");
+
+        dto.Secciones ??= new List<PresupuestoSeccionDTO>();
+        reserva.PresupuestoJson = JsonSerializer.Serialize(dto);
+        await repositorio.Update(reserva);
+
+        return Ok(dto);
+    }
+
+    // GET api/Reservas/5/presupuesto-pdf
+    [HttpGet("{id:int}/presupuesto-pdf")]
+    public async Task<ActionResult> DescargarPresupuestoPdf(int id)
+    {
+        var reserva = await repositorio.ObtenerPorIdAsync(id);
+        if (reserva == null)
+            return NotFound($"No existe la reserva con id {id}.");
+
+        var presupuesto = ObtenerOCrearPresupuesto(reserva);
+        byte[] pdfBytes = PresupuestoReservaPdfBuilder.Generar(presupuesto);
+
+        string baseNombre = !string.IsNullOrWhiteSpace(presupuesto.Obra)
+            ? presupuesto.Obra
+            : (reserva.Cliente != null ? $"{reserva.Cliente.Nombre}_{reserva.Cliente.Apellido}" : $"Reserva_{id}");
+
+        string nombreLimpio = string.Concat(baseNombre
+            .Select(ch => char.IsLetterOrDigit(ch) ? ch : '_'))
+            .Trim('_');
+        if (string.IsNullOrWhiteSpace(nombreLimpio))
+            nombreLimpio = $"Reserva_{id}";
+
+        string nombreArchivo = $"Presupuesto_{nombreLimpio}_{DateTime.Now:yyyyMMdd}.pdf";
+        return File(pdfBytes, "application/pdf", nombreArchivo);
+    }
+
+    private static PresupuestoReservaDTO ObtenerOCrearPresupuesto(Reserva reserva)
+    {
+        if (!string.IsNullOrWhiteSpace(reserva.PresupuestoJson))
+        {
+            try
+            {
+                var guardado = JsonSerializer.Deserialize<PresupuestoReservaDTO>(reserva.PresupuestoJson);
+                if (guardado != null)
+                {
+                    guardado.Secciones ??= new List<PresupuestoSeccionDTO>();
+                    return guardado;
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        var culturaAr = new CultureInfo("es-AR");
+        var fechaRef = reserva.FechaInicio > DateTime.MinValue ? reserva.FechaInicio : DateTime.Today;
+        string mesAnio = fechaRef.ToString("MMMM yyyy", culturaAr);
+
+        return new PresupuestoReservaDTO
+        {
+            LugarFecha = $"Córdoba, {mesAnio}",
+            Titulo = "Presupuesto de instalaciones (colocación de artefactos)",
+            Obra = !string.IsNullOrWhiteSpace(reserva.Descripcion)
+                ? reserva.Descripcion
+                : (reserva.Cliente != null ? $"{reserva.Cliente.Nombre} {reserva.Cliente.Apellido}".Trim() : string.Empty),
+            Ubicacion = string.Empty,
+            Secciones = new List<PresupuestoSeccionDTO>
+            {
+                new()
+                {
+                    Titulo = "Instalación de Artefactos:",
+                    Subtitulo = "Se realizarán los siguientes trabajos por vivienda.",
+                    TrabajosTexto = "Colocación de inodoros.\nColocación de bidet.\nArmado de duchas.\nInstalación de bachas.",
+                    EtiquetaTotal = "Total, de mano de obra por vivienda",
+                    Monto = reserva.Monto,
+                    NotaActualizacion = "(Este precio será actualizado por el índice del costo de la construcción)"
+                }
+            },
+            NoIncluyeTitulo = "Este presupuesto no incluye.",
+            NoIncluyeTexto = "* Materiales",
+            Instalador = "Instalador: Antonio Neira Te: 3512956666",
+            NotaValidez = "NOTA: Este presupuesto tiene una validez de 30 días.",
+            NotaExtras = "Todo trabajo que se realice que no esté, se considerará extras siendo presupuestado aparte."
+        };
     }
 
     // DELETE api/Reservas/5
