@@ -4,7 +4,9 @@
 
 <div class="page">
     <div class="sidebar">
-        <NavMenu />
+        <NavMenu EsModoOscuro="esModoOscuro"
+                 OnAlternarTema="AlternarTemaAsync"
+                 OnCerrarSesion="CerrarSesion" />
     </div>
 
     <main class="main-content">
@@ -49,7 +51,7 @@
                         <span class="user-name">ANTONIO</span>
                     </div>
                     <div class="user-avatar" title="ANTONIO">
-                        <span class="material-symbols-outlined fs-5">person</span>
+                        <img src="img/antonio-perfil.jpg" alt="Antonio" class="user-avatar-img" />
                     </div>
                 </div>
                 <div class="topbar-divider"></div>

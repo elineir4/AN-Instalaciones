@@ -1,0 +1,506 @@
+/* ==========================================================================
+   AN Instalaciones — Estilos Responsive Globales (Tablet y Móvil)
+   Cargado después de Proyecto2026.Server.styles.css y dark-theme.css
+   ========================================================================== */
+
+/* 1. Prevención global de desbordamiento horizontal y scroll táctil suave */
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+.page,
+.main-content,
+.content {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.table-responsive,
+.table-responsive-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+img,
+svg,
+canvas,
+iframe {
+    max-width: 100%;
+}
+
+/* ==========================================================================
+   1b. Encabezados unificados (mismo estilo tarjeta + barra azul que Clientes)
+   ========================================================================== */
+.trb-header,
+.mat-header,
+.res-header,
+.pe-header {
+    background-color: #FFFFFF;
+    border-radius: 14px;
+    border: 1px solid #E8ECF2;
+    border-left: 4px solid #0F2537;
+    box-shadow: 0 4px 16px rgba(15, 37, 55, 0.04);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+}
+
+/* ==========================================================================
+   2. Tablets y Laptops chicas (768px a 1080px)
+   ========================================================================== */
+@media (min-width: 768px) and (max-width: 1080px) {
+    .sidebar {
+        width: 224px !important;
+        min-width: 224px !important;
+    }
+
+    .content {
+        padding: 1.4rem 1.25rem !important;
+    }
+
+    .mat-kpi-grid,
+    .trb-kpi-grid,
+    .pe-kpi-grid,
+    .pe2-kpi-grid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
+    }
+
+    .resumen-valor {
+        font-size: 1.45rem !important;
+    }
+}
+
+/* ==========================================================================
+   3. Móviles y Tablets chicas (<= 767.98px)
+   ========================================================================== */
+@media (max-width: 767.98px) {
+    /* Layout principal */
+    .content {
+        padding: 1rem 0.75rem !important;
+    }
+
+    /* Encabezados de todas las páginas */
+    .header-card {
+        padding: 1rem !important;
+    }
+
+    .header-title,
+    .mat-title,
+    .res-title,
+    .trb-title,
+    .pe-title,
+    .pe2-title {
+        font-size: 1.35rem !important;
+        line-height: 1.25 !important;
+    }
+
+    .header-subtitle,
+    .mat-subtitle,
+    .res-subtitle,
+    .trb-subtitle,
+    .pe-subtitle,
+    .pe2-subtitle {
+        font-size: 0.84rem !important;
+    }
+
+    .mat-header,
+    .res-header,
+    .trb-header,
+    .pe-header,
+    .pe2-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 0.85rem !important;
+        padding: 1rem !important;
+    }
+
+    .mat-header-actions,
+    .res-header-actions,
+    .trb-header-actions,
+    .pe-header-actions,
+    .pe2-header-actions {
+        width: auto;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 0.5rem !important;
+    }
+
+    .mat-header-actions > *,
+    .res-header-actions > *,
+    .trb-header-actions > *,
+    .pe-header-actions > *,
+    .pe2-header-actions > * {
+        flex: 0 0 auto;
+    }
+
+    /* Tarjetas KPI / Resumen */
+    .resumen-card {
+        padding: 1rem 1.1rem !important;
+    }
+
+    .resumen-valor,
+    .mat-kpi-value,
+    .res-kpi-value,
+    .trb-kpi-value,
+    .pe-kpi-value,
+    .pe2-kpi-value {
+        font-size: 1.4rem !important;
+        word-break: break-word;
+    }
+
+    .resumen-icono-container {
+        width: 42px !important;
+        height: 42px !important;
+    }
+
+    .mat-kpi-grid,
+    .res-kpi-grid,
+    .trb-kpi-grid,
+    .pe-kpi-grid,
+    .pe2-kpi-grid {
+        grid-template-columns: 1fr !important;
+        gap: 0.75rem !important;
+    }
+
+    /* Barras de filtros y búsqueda */
+    .filtros-container,
+    .mat-filter-card,
+    .res-filter-card,
+    .trb-filter-card,
+    .pe-filter-card,
+    .pe2-filter-card {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.65rem !important;
+        padding: 0.9rem !important;
+    }
+
+    .input-busqueda-wrapper,
+    .mat-search-wrap,
+    .res-search-wrap,
+    .trb-search-wrap,
+    .pe-search-wrap,
+    .pe2-search-wrap {
+        max-width: 100% !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .mat-filters-group,
+    .res-filters-group,
+    .trb-filters-group,
+    .pe-filters-group,
+    .pe2-filters-group {
+        width: 100% !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 0.5rem !important;
+    }
+
+    .mat-select,
+    .res-select,
+    .trb-select,
+    .pe-select,
+    .pe2-select {
+        flex: 1 1 140px !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    /* Reservas: grilla simétrica y alineada en móvil */
+    .res-filter-row {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 40px !important;
+        gap: 0.65rem !important;
+        align-items: center !important;
+        width: 100% !important;
+    }
+
+    .res-search-wrap {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .res-date-range {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+        align-items: center !important;
+        gap: 0.4rem !important;
+    }
+
+    .res-date-input {
+        width: 100% !important;
+        min-width: 0 !important;
+        font-size: 0.78rem !important;
+        padding: 0 0.45rem !important;
+        box-sizing: border-box !important;
+    }
+
+    .res-select {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .res-btn-icon {
+        width: 40px !important;
+        height: 40px !important;
+        flex: 0 0 40px !important;
+    }
+
+    .res-quick-row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.6rem !important;
+    }
+
+    .res-quick-pills {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 0.45rem !important;
+        width: 100% !important;
+    }
+
+    .res-quick-label {
+        grid-column: 1 / -1 !important;
+        margin-right: 0 !important;
+    }
+
+    .res-quick-pill {
+        width: 100% !important;
+        text-align: center !important;
+        padding: 0.45rem 0.5rem !important;
+    }
+
+    .chip-total-clientes,
+    .chip-total-pendiente {
+        align-self: flex-start;
+        font-size: 0.82rem !important;
+    }
+
+    /* Paneles del Home */
+    .panel-header,
+    .panel-body,
+    .panel-footer {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+
+    .client-debt-item {
+        gap: 0.5rem !important;
+    }
+
+    .client-info-group {
+        min-width: 0 !important;
+        flex: 1 1 auto;
+    }
+
+    .client-name {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 160px;
+    }
+
+    /* Gráfico de rendimiento en Home */
+    .chart-card .panel-header > .d-flex.flex-wrap {
+        width: 100% !important;
+        justify-content: space-between !important;
+        flex-wrap: nowrap !important;
+    }
+
+    .chart-body {
+        padding: 0.5rem 0.75rem 0.9rem 0.75rem !important;
+    }
+
+    .area-chart-layout {
+        padding-top: 44px !important;
+    }
+
+    .area-y-axis,
+    .area-plot-stage {
+        height: 175px !important;
+    }
+
+    .area-floating-tooltip {
+        min-width: 142px !important;
+        padding: 0.45rem 0.65rem !important;
+    }
+
+    .area-tt-amount {
+        font-size: 0.86rem !important;
+    }
+
+    /* Tablas compactas en móvil */
+    .table th,
+    .table td {
+        padding-top: 0.65rem !important;
+        padding-bottom: 0.65rem !important;
+        font-size: 0.84rem !important;
+    }
+
+    /* Paginación: el texto y los botones se centran, pero Anterior / 1 / Siguiente siempre en fila */
+    .paginacion-container,
+    .pe2-table-footer,
+    .mat-table-footer,
+    .res-table-footer,
+    .trb-table-footer {
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0.6rem !important;
+        text-align: center;
+        padding: 0.85rem !important;
+    }
+
+    .mat-pagination,
+    .res-pagination,
+    .trb-pagination,
+    .pe-pagination,
+    .pe2-pagination {
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0.4rem !important;
+    }
+
+    /* Modales (globales y específicos de cada módulo) — siempre centrados */
+    .modal-dialog-custom {
+        padding: 0.75rem !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    .modal-content-custom {
+        max-width: 100% !important;
+        max-height: 88dvh !important;
+        border-radius: 14px !important;
+        margin: 0 auto !important;
+    }
+
+    .modal-header-custom,
+    .modal-body-custom,
+    .modal-footer-custom {
+        padding: 0.9rem 1rem !important;
+    }
+
+    .modal-footer-custom {
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 0.5rem !important;
+    }
+
+    .mat-modal-dialog,
+    .res-modal-dialog,
+    .trb-modal-dialog,
+    .pe-modal-dialog,
+    .pe2-modal-dialog {
+        width: calc(100vw - 1.5rem) !important;
+        max-width: calc(100vw - 1.5rem) !important;
+        max-height: 88dvh !important;
+        margin: 0 auto !important;
+    }
+
+    .mat-modal-content,
+    .res-modal-content,
+    .trb-modal-content,
+    .pe-modal-card,
+    .pe2-modal-card {
+        max-height: 92dvh !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    .mat-modal-body,
+    .res-modal-body,
+    .trb-modal-body,
+    .pe-modal-body {
+        overflow-y: auto !important;
+        padding: 1rem !important;
+    }
+
+    .mat-modal-header,
+    .res-modal-header,
+    .trb-modal-header,
+    .mat-modal-footer,
+    .res-modal-footer,
+    .trb-modal-footer {
+        padding: 0.85rem 1rem !important;
+        flex-wrap: wrap !important;
+        gap: 0.5rem !important;
+    }
+
+    /* Visor de planos en móvil */
+    .trb-viewer-body {
+        height: 54vh !important;
+        min-height: 300px !important;
+        max-height: 520px !important;
+    }
+
+    .trb-modal-header .d-flex.align-items-center.gap-2 {
+        flex-wrap: wrap !important;
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    /* Grillas internas de recibos / presupuestos */
+    .pe2-recibo-grid,
+    .res-pres-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* ==========================================================================
+   4. Teléfonos muy angostos (<= 440px)
+   ========================================================================== */
+@media (max-width: 440px) {
+    .content {
+        padding: 0.75rem 0.5rem !important;
+    }
+
+    .topbar {
+        padding: 0.55rem 0.75rem !important;
+    }
+
+    .topbar-right {
+        gap: 0.45rem !important;
+    }
+
+    .topbar-divider {
+        margin: 0 0.1rem !important;
+    }
+
+    .user-details {
+        display: none !important;
+    }
+
+    .logout-btn {
+        padding: 0.35rem 0.55rem !important;
+        font-size: 0.76rem !important;
+    }
+
+    .header-card .d-flex.align-items-center.gap-3 {
+        flex-wrap: wrap !important;
+        gap: 0.45rem !important;
+    }
+
+    .area-x-label {
+        font-size: 0.58rem !important;
+    }
+
+    .chart-pill-btn {
+        padding: 0.22rem 0.55rem !important;
+        font-size: 0.72rem !important;
+    }
+
+    .chart-year-label {
+        font-size: 0.76rem !important;
+        min-width: 36px !important;
+    }
+}

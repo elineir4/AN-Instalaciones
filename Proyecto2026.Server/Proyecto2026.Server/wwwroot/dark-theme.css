@@ -132,6 +132,16 @@ html[data-theme="dark"] .header-card {
     border-left-color: #3b82f6 !important;
 }
 
+html[data-theme="dark"] .trb-header,
+html[data-theme="dark"] .mat-header,
+html[data-theme="dark"] .res-header,
+html[data-theme="dark"] .pe-header {
+    background-color: #111c30 !important;
+    border-color: #1e3050 !important;
+    border-left-color: #3b82f6 !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
+}
+
 html[data-theme="dark"] .border-top,
 html[data-theme="dark"] .border-bottom {
     border-color: #1e3050 !important;
@@ -755,4 +765,110 @@ html[data-theme="dark"] .trb-alert-error {
     background-color: rgba(239, 68, 68, 0.16) !important;
     border-color: rgba(248, 113, 113, 0.35) !important;
     color: #fca5a5 !important;
+}
+
+
+/* ==========================================================================
+   10. Gráfico de Estadística Mensual (Home - Área curva)
+   ========================================================================== */
+html[data-theme="dark"] .header-icon-chart {
+    color: #60a5fa !important;
+}
+
+html[data-theme="dark"] .chart-subtitle-strong {
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .chart-subtitle-best {
+    color: #4ade80 !important;
+}
+
+html[data-theme="dark"] .chart-range-pills,
+html[data-theme="dark"] .chart-year-switcher {
+    background-color: #0d1626 !important;
+    border-color: #243757 !important;
+}
+
+html[data-theme="dark"] .chart-pill-btn {
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .chart-pill-btn:hover {
+    color: #f1f5f9 !important;
+    background-color: #1a2942 !important;
+}
+
+html[data-theme="dark"] .chart-pill-btn.is-active {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 12px rgba(59, 130, 246, 0.35) !important;
+}
+
+html[data-theme="dark"] .chart-year-label {
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .chart-year-btn {
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .chart-year-btn:hover:not(:disabled) {
+    background-color: #243757 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .area-grid-line {
+    border-bottom-color: rgba(148, 163, 184, 0.1) !important;
+}
+
+html[data-theme="dark"] .area-y-axis,
+html[data-theme="dark"] .area-x-label {
+    color: #7c93b5 !important;
+}
+
+html[data-theme="dark"] .area-x-label:hover,
+html[data-theme="dark"] .area-x-label.is-active {
+    color: #60a5fa !important;
+}
+
+html[data-theme="dark"] .area-grad-top {
+    stop-color: #3b82f6 !important;
+    stop-opacity: 0.36 !important;
+}
+
+html[data-theme="dark"] .area-grad-bottom {
+    stop-color: #3b82f6 !important;
+    stop-opacity: 0.0 !important;
+}
+
+html[data-theme="dark"] .area-stroke-path {
+    stroke: #60a5fa !important;
+}
+
+html[data-theme="dark"] .area-guide-line {
+    border-left-color: rgba(96, 165, 250, 0.45) !important;
+}
+
+html[data-theme="dark"] .area-active-dot {
+    background-color: #93c5fd !important;
+    border-color: #0f1b2e !important;
+    box-shadow: 0 0 0 6px rgba(96, 165, 250, 0.25), 0 0 18px rgba(96, 165, 250, 0.65) !important;
+}
+
+html[data-theme="dark"] .area-active-dot.is-best {
+    background-color: #4ade80 !important;
+    border-color: #0f1b2e !important;
+    box-shadow: 0 0 0 6px rgba(74, 222, 128, 0.25), 0 0 18px rgba(74, 222, 128, 0.65) !important;
+}
+
+html[data-theme="dark"] .area-floating-tooltip {
+    background-color: #162338 !important;
+    border-color: #2b4166 !important;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-theme="dark"] .area-floating-tooltip::after {
+    background-color: #162338 !important;
+    border-right-color: #2b4166 !important;
+    border-bottom-color: #2b4166 !important;
 }

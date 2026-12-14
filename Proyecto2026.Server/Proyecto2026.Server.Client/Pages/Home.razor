@@ -95,6 +95,187 @@
         </div>
     </div>
 
+    <!-- Gráfico de Estadística Mensual de Cobros (Área curva interactiva) -->
+    <div class="card-custom chart-card mb-4">
+        <div class="panel-header px-4 py-3 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined header-icon-chart">monitoring</span>
+                <div>
+                    <h2 class="panel-title fs-6 fw-bold mb-0">Rendimiento de Cobros</h2>
+                    <small class="text-muted">
+                        @if (!cargandoEstadistica && TotalPeriodo > 0)
+                        {
+                            <span>Total @EtiquetaPeriodo: <strong class="chart-subtitle-strong">@FormatoMonedaHelper.FormatearMoneda(TotalPeriodo)</strong></span>
+                            @if (MejorMesPeriodo != null)
+                            {
+                                <span> · Mejor mes: <strong class="chart-subtitle-best">@MejorMesPeriodo.NombreCompleto</strong></span>
+                            }
+                        }
+                        else
+                        {
+                            <span>Evolución mensual de ingresos registrados</span>
+                        }
+                    </small>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <!-- Selector de rango (estilo pills) -->
+                <div class="chart-range-pills" role="group" aria-label="Rango de meses">
+                    <button type="button"
+                            class="chart-pill-btn @(rangoMeses == 3 ? "is-active" : "")"
+                            @onclick="() => CambiarRango(3)">3M</button>
+                    <button type="button"
+                            class="chart-pill-btn @(rangoMeses == 6 ? "is-active" : "")"
+                            @onclick="() => CambiarRango(6)">6M</button>
+                    <button type="button"
+                            class="chart-pill-btn @(rangoMeses == 12 ? "is-active" : "")"
+                            @onclick="() => CambiarRango(12)">1A</button>
+                </div>
+
+                <!-- Selector de año -->
+                <div class="chart-year-switcher" aria-label="Seleccionar año">
+                    <button type="button"
+                            class="chart-year-btn"
+                            title="Año anterior"
+                            disabled="@cargandoEstadistica"
+                            @onclick="() => CambiarAnioAsync(-1)">
+                        <span class="material-symbols-outlined">chevron_left</span>
+                    </button>
+                    <span class="chart-year-label">@anioEstadistica</span>
+                    <button type="button"
+                            class="chart-year-btn"
+                            title="Año siguiente"
+                            disabled="@(cargandoEstadistica || anioEstadistica >= DateTime.Today.Year + 1)"
+                            @onclick="() => CambiarAnioAsync(1)">
+                        <span class="material-symbols-outlined">chevron_right</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-body px-4 pt-4 pb-3">
+            @if (cargandoEstadistica)
+            {
+                <div class="empty-state py-5">Cargando estadística mensual...</div>
+            }
+            else
+            {
+                var puntos = MesesVisibles;
+                var maxVal = MaximoPeriodo;
+                var activoIdx = ObtenerIndiceActivo(puntos);
+                var activo = puntos[activoIdx];
+                var activoX = ObtenerXPct(activoIdx, puntos.Count);
+                var activoY = ObtenerYPct(activo.Total, maxVal);
+                var variacion = ObtenerVariacionVsAnterior(puntos, activoIdx);
+                var esMejorActivo = MejorMesPeriodo != null && activo.Mes == MejorMesPeriodo.Mes && activo.Total > 0;
+                var tooltipAlignClass = activoX < 28 ? "align-left" : (activoX > 68 ? "align-right" : "align-center");
+
+                <div class="area-chart-layout">
+                    <!-- Eje Y (4 niveles) -->
+                    <div class="area-y-axis">
+                        <span>@FormatearMontoCorto(maxVal)</span>
+                        <span>@FormatearMontoCorto(maxVal * 0.66m)</span>
+                        <span>@FormatearMontoCorto(maxVal * 0.33m)</span>
+                        <span>$0</span>
+                    </div>
+
+                    <!-- Zona del gráfico SVG + overlays interactivos -->
+                    <div class="area-plot-column">
+                        <div class="area-plot-stage">
+                            <!-- Líneas horizontales -->
+                            <div class="area-grid-lines" aria-hidden="true">
+                                <div class="area-grid-line"></div>
+                                <div class="area-grid-line"></div>
+                                <div class="area-grid-line"></div>
+                                <div class="area-grid-line"></div>
+                            </div>
+
+                            <!-- Curva SVG con gradiente -->
+                            <svg class="area-chart-svg" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="anAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" class="area-grad-top" />
+                                        <stop offset="100%" class="area-grad-bottom" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="@ConstruirPathArea(puntos, maxVal)" fill="url(#anAreaGradient)" />
+                                <path d="@ConstruirPathLinea(puntos, maxVal)" fill="none" class="area-stroke-path" vector-effect="non-scaling-stroke" />
+                            </svg>
+
+                            <!-- Línea vertical punteada desde el punto activo -->
+                            <div class="area-guide-line"
+                                 style="left: @(FmtInv(activoX))%; top: @(FmtInv(activoY))%;"></div>
+
+                            <!-- Punto brillante activo -->
+                            <div class="area-active-dot @(esMejorActivo ? "is-best" : "")"
+                                 style="left: @(FmtInv(activoX))%; top: @(FmtInv(activoY))%;"></div>
+
+                            <!-- Tooltip flotante fijo sobre el punto activo -->
+                            <div class="area-floating-tooltip @tooltipAlignClass"
+                                 style="left: @(FmtInv(activoX))%; top: @(FmtInv(activoY))%;">
+                                <div class="area-tt-top">
+                                    <span class="area-tt-date">@activo.NombreCompleto @anioEstadistica</span>
+                                    <span class="area-tt-pagos">
+                                        @(activo.Cantidad == 1 ? "1 pago" : $"{activo.Cantidad} pagos")
+                                    </span>
+                                </div>
+                                <div class="area-tt-bottom">
+                                    <span class="area-tt-amount">@FormatoMonedaHelper.FormatearMoneda(activo.Total)</span>
+                                    @if (variacion.HasValue)
+                                    {
+                                        <span class="area-tt-badge @(variacion.Value >= 0 ? "is-up" : "is-down")">
+                                            @(variacion.Value >= 0 ? $"↗ +{variacion.Value:0}%" : $"↘ {variacion.Value:0}%")
+                                        </span>
+                                    }
+                                    else if (esMejorActivo)
+                                    {
+                                        <span class="area-tt-badge is-up">★ Mejor mes</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Bandas invisibles interactivas (hover / click por mes) -->
+                            <div class="area-hit-zones" style="grid-template-columns: repeat(@puntos.Count, 1fr);">
+                                @for (int i = 0; i < puntos.Count; i++)
+                                {
+                                    var mesItem = puntos[i];
+                                    <div class="area-hit-col"
+                                         @onmouseenter="() => SeleccionarMesHover(mesItem.Mes)"
+                                         @onclick="() => SeleccionarMesHover(mesItem.Mes)"></div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Etiquetas del eje X (meses) -->
+                        <div class="area-x-axis">
+                            @for (int i = 0; i < puntos.Count; i++)
+                            {
+                                var m = puntos[i];
+                                var xp = ObtenerXPct(i, puntos.Count);
+                                var isAct = i == activoIdx;
+                                <button type="button"
+                                        class="area-x-label @(isAct ? "is-active" : "")"
+                                        style="left: @(FmtInv(xp))%;"
+                                        @onmouseenter="() => SeleccionarMesHover(m.Mes)"
+                                        @onclick="() => SeleccionarMesHover(m.Mes)">
+                                    @m.NombreCorto
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                @if (TotalPeriodo == 0)
+                {
+                    <div class="text-center text-muted small mt-2">
+                        Todavía no hay pagos registrados en este período (@anioEstadistica).
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
     <!-- Dos Bloques Lado a Lado -->
     <div class="row g-4">
         <!-- a) Clientes con saldo pendiente -->
@@ -477,6 +658,39 @@
     private List<ReservaDTO> proximosTurnos = new();
     private int totalTurnosAgendados = 0;
 
+    // Estadística mensual
+    private int anioEstadistica = DateTime.Today.Year;
+    private int rangoMeses = 12;
+    private bool cargandoEstadistica = true;
+    private int? mesSeleccionado;
+    private List<CobroMensualItem> cobrosMensuales = CrearMesesVacios();
+
+    private List<CobroMensualItem> MesesVisibles
+    {
+        get
+        {
+            if (rangoMeses >= 12) return cobrosMensuales;
+            var mesRef = anioEstadistica == DateTime.Today.Year ? DateTime.Today.Month : 12;
+            var inicio = Math.Max(1, mesRef - rangoMeses + 1);
+            var fin = Math.Min(12, inicio + rangoMeses - 1);
+            return cobrosMensuales.Where(m => m.Mes >= inicio && m.Mes <= fin).ToList();
+        }
+    }
+
+    private string EtiquetaPeriodo => rangoMeses switch
+    {
+        3 => "últimos 3 meses",
+        6 => "últimos 6 meses",
+        _ => anioEstadistica.ToString()
+    };
+
+    private decimal TotalPeriodo => MesesVisibles.Sum(m => m.Total);
+    private decimal MaximoPeriodo => MesesVisibles.Count > 0 ? Math.Max(1m, MesesVisibles.Max(m => m.Total)) : 1m;
+    private CobroMensualItem? MejorMesPeriodo => MesesVisibles
+        .Where(m => m.Total > 0)
+        .OrderByDescending(m => m.Total)
+        .FirstOrDefault();
+
     protected override async Task OnInitializedAsync()
     {
         if (!OperatingSystem.IsBrowser()) return;
@@ -559,6 +773,159 @@
         {
             cargando = false;
         }
+
+        await CargarEstadisticaMensualAsync();
+    }
+
+    private async Task CargarEstadisticaMensualAsync()
+    {
+        cargandoEstadistica = true;
+        mesSeleccionado = null;
+        try
+        {
+            var resp = await Http.GetAsync<List<CobroMensualApiItem>>($"api/pagos/cobrados-por-mes?anio={anioEstadistica}");
+            var meses = CrearMesesVacios();
+            if (!resp.Error && resp.Dato != null)
+            {
+                foreach (var d in resp.Dato)
+                {
+                    if (d.Mes >= 1 && d.Mes <= 12)
+                    {
+                        meses[d.Mes - 1].Total = d.Total;
+                        meses[d.Mes - 1].Cantidad = d.Cantidad;
+                    }
+                }
+            }
+            cobrosMensuales = meses;
+        }
+        catch
+        {
+            cobrosMensuales = CrearMesesVacios();
+        }
+        finally
+        {
+            cargandoEstadistica = false;
+        }
+    }
+
+    private async Task CambiarAnioAsync(int delta)
+    {
+        anioEstadistica += delta;
+        await CargarEstadisticaMensualAsync();
+    }
+
+    private void CambiarRango(int meses)
+    {
+        rangoMeses = meses;
+        mesSeleccionado = null;
+    }
+
+    private void SeleccionarMesHover(int mes)
+    {
+        mesSeleccionado = mes;
+    }
+
+    private int ObtenerIndiceActivo(List<CobroMensualItem> puntos)
+    {
+        if (puntos.Count == 0) return 0;
+        if (mesSeleccionado.HasValue)
+        {
+            var idx = puntos.FindIndex(p => p.Mes == mesSeleccionado.Value);
+            if (idx >= 0) return idx;
+        }
+        if (MejorMesPeriodo != null)
+        {
+            var idxBest = puntos.FindIndex(p => p.Mes == MejorMesPeriodo.Mes);
+            if (idxBest >= 0) return idxBest;
+        }
+        var mesActualIdx = puntos.FindIndex(p => p.Mes == DateTime.Today.Month);
+        return mesActualIdx >= 0 ? mesActualIdx : puntos.Count - 1;
+    }
+
+    private static double ObtenerXPct(int index, int count)
+    {
+        if (count <= 1) return 50.0;
+        return 3.0 + (94.0 * index / (count - 1));
+    }
+
+    private static double ObtenerYSvg(decimal valor, decimal maxVal)
+    {
+        const double topPad = 24.0;
+        const double baseY = 228.0;
+        if (maxVal <= 0 || valor <= 0) return baseY;
+        var ratio = Math.Clamp((double)(valor / maxVal), 0.0, 1.0);
+        return baseY - ratio * (baseY - topPad);
+    }
+
+    private static double ObtenerYPct(decimal valor, decimal maxVal) =>
+        (ObtenerYSvg(valor, maxVal) / 240.0) * 100.0;
+
+    private static string FmtInv(double v) =>
+        v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string ConstruirPathLinea(List<CobroMensualItem> puntos, decimal maxVal)
+    {
+        if (puntos.Count == 0) return string.Empty;
+        var sb = new System.Text.StringBuilder();
+        double prevX = ObtenerXPct(0, puntos.Count) * 10.0;
+        double prevY = ObtenerYSvg(puntos[0].Total, maxVal);
+        sb.Append($"M {FmtInv(prevX)} {FmtInv(prevY)}");
+
+        for (int i = 1; i < puntos.Count; i++)
+        {
+            double x = ObtenerXPct(i, puntos.Count) * 10.0;
+            double y = ObtenerYSvg(puntos[i].Total, maxVal);
+            double midX = (prevX + x) / 2.0;
+            sb.Append($" C {FmtInv(midX)} {FmtInv(prevY)}, {FmtInv(midX)} {FmtInv(y)}, {FmtInv(x)} {FmtInv(y)}");
+            prevX = x;
+            prevY = y;
+        }
+        return sb.ToString();
+    }
+
+    private static string ConstruirPathArea(List<CobroMensualItem> puntos, decimal maxVal)
+    {
+        if (puntos.Count == 0) return string.Empty;
+        var linea = ConstruirPathLinea(puntos, maxVal);
+        double firstX = ObtenerXPct(0, puntos.Count) * 10.0;
+        double lastX = ObtenerXPct(puntos.Count - 1, puntos.Count) * 10.0;
+        return $"{linea} L {FmtInv(lastX)} 228 L {FmtInv(firstX)} 228 Z";
+    }
+
+    private static double? ObtenerVariacionVsAnterior(List<CobroMensualItem> puntos, int idx)
+    {
+        if (idx <= 0 || idx >= puntos.Count) return null;
+        var anterior = puntos[idx - 1].Total;
+        var actual = puntos[idx].Total;
+        if (anterior <= 0) return null;
+        return Math.Round((double)((actual - anterior) / anterior) * 100.0, 0);
+    }
+
+    private static List<CobroMensualItem> CrearMesesVacios()
+    {
+        var cortos = new[] { "Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic" };
+        var completos = new[] { "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre" };
+        var lista = new List<CobroMensualItem>(12);
+        for (int i = 0; i < 12; i++)
+        {
+            lista.Add(new CobroMensualItem
+            {
+                Mes = i + 1,
+                NombreCorto = cortos[i],
+                NombreCompleto = completos[i],
+                Total = 0m,
+                Cantidad = 0
+            });
+        }
+        return lista;
+    }
+
+    private static string FormatearMontoCorto(decimal monto)
+    {
+        if (monto <= 0) return "$0";
+        if (monto >= 1_000_000m) return $"${monto / 1_000_000m:0.#}M";
+        if (monto >= 1_000m) return $"${monto / 1_000m:0.#}k";
+        return $"${monto:0}";
     }
 
     private bool mostrarSaldosPorCobrar;
@@ -676,6 +1043,22 @@
         public decimal Monto { get; set; }
         public string MedioPago { get; set; } = string.Empty;
         public string Obra { get; set; } = string.Empty;
+    }
+
+    private sealed class CobroMensualApiItem
+    {
+        public int Mes { get; set; }
+        public decimal Total { get; set; }
+        public int Cantidad { get; set; }
+    }
+
+    private sealed class CobroMensualItem
+    {
+        public int Mes { get; set; }
+        public string NombreCorto { get; set; } = string.Empty;
+        public string NombreCompleto { get; set; } = string.Empty;
+        public decimal Total { get; set; }
+        public int Cantidad { get; set; }
     }
 
     private sealed class TrabajoResumenItem

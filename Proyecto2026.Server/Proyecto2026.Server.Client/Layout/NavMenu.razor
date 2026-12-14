@@ -1,6 +1,6 @@
 <div class="top-row navbar navbar-dark">
     <div class="container-fluid d-flex align-items-center justify-content-between">
-        <a class="navbar-brand d-flex align-items-center gap-3 text-decoration-none" href="">
+        <a class="navbar-brand d-flex align-items-center gap-3 text-decoration-none" href="" @onclick="CerrarMenu">
             <div class="brand-logo-box">
                 <img src="img/logo AN INTALACIONES.png" alt="AN Instalaciones" class="brand-logo-img" />
             </div>
@@ -12,57 +12,133 @@
     </div>
 </div>
 
-<input type="checkbox" title="Menú de navegación" class="navbar-toggler" />
+<input type="checkbox"
+       title="Menú de navegación"
+       class="navbar-toggler"
+       @bind="menuAbierto" />
 
 <div class="nav-scrollable">
     <nav class="nav flex-column gap-1">
         <div class="nav-item">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All" @onclick="CerrarMenu">
                 <span class="material-symbols-outlined fs-5 me-3">home</span>
                 <span>Inicio</span>
             </NavLink>
         </div>
         <div class="nav-item">
-            <NavLink class="nav-link" href="clientes">
+            <NavLink class="nav-link" href="clientes" @onclick="CerrarMenu">
                 <span class="material-symbols-outlined fs-5 me-3">group</span>
                 <span>Clientes</span>
             </NavLink>
         </div>
         <div class="nav-item">
-            <NavLink class="nav-link" href="pagos">
+            <NavLink class="nav-link" href="pagos" @onclick="CerrarMenu">
                 <span class="material-symbols-outlined fs-5 me-3">account_balance_wallet</span>
                 <span>Saldos Pendientes</span>
             </NavLink>
         </div>
         <div class="nav-item">
-            <NavLink class="nav-link" href="trabajos">
+            <NavLink class="nav-link" href="trabajos" @onclick="CerrarMenu">
                 <span class="material-symbols-outlined fs-5 me-3">architecture</span>
                 <span>Trabajos y Planos</span>
             </NavLink>
         </div>
         <div class="nav-item">
-            <NavLink class="nav-link" href="materiales">
+            <NavLink class="nav-link" href="materiales" @onclick="CerrarMenu">
                 <span class="material-symbols-outlined fs-5 me-3">inventory_2</span>
                 <span>Materiales</span>
             </NavLink>
         </div>
         <div class="nav-item">
-            <NavLink class="nav-link" href="empleados">
+            <NavLink class="nav-link" href="empleados" @onclick="CerrarMenu">
                 <span class="material-symbols-outlined fs-5 me-3">badge</span>
                 <span>Empleados</span>
             </NavLink>
         </div>
         <div class="nav-item">
-            <NavLink class="nav-link" href="pago-empleados">
+            <NavLink class="nav-link" href="pago-empleados" @onclick="CerrarMenu">
                 <span class="material-symbols-outlined fs-5 me-3">payments</span>
                 <span>Pago Empleados</span>
             </NavLink>
         </div>
         <div class="nav-item">
-            <NavLink class="nav-link" href="reservas">
+            <NavLink class="nav-link" href="reservas" @onclick="CerrarMenu">
                 <span class="material-symbols-outlined fs-5 me-3">event_available</span>
                 <span>Reservas</span>
             </NavLink>
         </div>
     </nav>
+
+    <!-- Controles de usuario y tema (solo visibles dentro del menú en móvil) -->
+    <div class="nav-mobile-footer">
+        <div class="nav-mobile-theme-row">
+            <span class="nav-mobile-label">@(EsModoOscuro ? "Modo oscuro" : "Modo claro")</span>
+            <button type="button"
+                    class="mobile-theme-switch @(EsModoOscuro ? "is-dark" : "")"
+                    role="switch"
+                    aria-checked="@EsModoOscuro.ToString().ToLowerInvariant()"
+                    title="@(EsModoOscuro ? "Cambiar a fondo claro" : "Cambiar a fondo oscuro")"
+                    @onclick="AlternarTemaAsync">
+                <span class="mobile-theme-track">
+                    <span class="mobile-theme-stars" aria-hidden="true">
+                        <span class="mstar mstar-1"></span>
+                        <span class="mstar mstar-2"></span>
+                        <span class="mstar mstar-3"></span>
+                    </span>
+                    <span class="mobile-theme-clouds" aria-hidden="true">
+                        <span class="mcloud mcloud-1"></span>
+                        <span class="mcloud mcloud-2"></span>
+                    </span>
+                    <span class="mobile-theme-thumb" aria-hidden="true">
+                        <svg class="mobile-orb-svg" viewBox="0 0 24 24" width="18" height="18">
+                            <defs>
+                                <mask id="mobileNavMoonMask">
+                                    <rect width="24" height="24" fill="white" />
+                                    <circle class="mmoon-cutout" cx="12" cy="12" r="9" fill="black" />
+                                </mask>
+                            </defs>
+                            <circle class="morb-rim" cx="12" cy="12" r="10" mask="url(#mobileNavMoonMask)" />
+                            <circle class="morb-core" cx="11.4" cy="11.4" r="9.4" mask="url(#mobileNavMoonMask)" />
+                        </svg>
+                    </span>
+                </span>
+            </button>
+        </div>
+
+        <div class="nav-mobile-user-row">
+            <div class="nav-mobile-user-info">
+                <div class="nav-mobile-avatar">
+                    <img src="img/antonio-perfil.jpg" alt="Antonio" class="nav-mobile-avatar-img" />
+                </div>
+                <span class="nav-mobile-username">ANTONIO</span>
+            </div>
+            <button type="button" class="nav-mobile-logout" @onclick="CerrarSesionAsync">
+                <span class="material-symbols-outlined">logout</span>
+                <span>Salir</span>
+            </button>
+        </div>
+    </div>
 </div>
+
+@code {
+    [Parameter] public bool EsModoOscuro { get; set; }
+    [Parameter] public EventCallback OnAlternarTema { get; set; }
+    [Parameter] public EventCallback OnCerrarSesion { get; set; }
+
+    private bool menuAbierto;
+
+    private void CerrarMenu() => menuAbierto = false;
+
+    private async Task AlternarTemaAsync()
+    {
+        if (OnAlternarTema.HasDelegate)
+            await OnAlternarTema.InvokeAsync();
+    }
+
+    private async Task CerrarSesionAsync()
+    {
+        menuAbierto = false;
+        if (OnCerrarSesion.HasDelegate)
+            await OnCerrarSesion.InvokeAsync();
+    }
+}

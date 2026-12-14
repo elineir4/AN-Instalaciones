@@ -1,0 +1,312 @@
+/* ==========================================================================
+   AN Instalaciones — Sistema Unificado de Botones (Claro y Oscuro)
+   ========================================================================== */
+
+/* 1. Botones Primarios (CTA principales y confirmación en modales) */
+.btn-nuevo-cliente,
+#btn-nuevo-empleado,
+.btn-guardar-cliente,
+.btn-confirmar-pago,
+.btn-registrar-pago,
+.mat-btn-primary,
+.res-btn-primary,
+.trb-btn-primary,
+.pe-btn-primary,
+.pe2-btn-primary,
+.pe-btn-pagar,
+.pe-btn-confirm {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.45rem !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    font-size: 0.875rem !important;
+    letter-spacing: -0.01em !important;
+    padding: 0.56rem 1.1rem !important;
+    color: #ffffff !important;
+    background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%) !important;
+    border: 1px solid rgba(29, 78, 216, 0.85) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(37, 99, 235, 0.24) !important;
+    transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease, background 0.18s ease !important;
+    cursor: pointer;
+    text-decoration: none;
+    line-height: 1.25 !important;
+}
+
+.btn-nuevo-cliente:hover:not(:disabled),
+#btn-nuevo-empleado:hover:not(:disabled),
+.btn-guardar-cliente:hover:not(:disabled),
+.btn-confirmar-pago:hover:not(:disabled),
+.btn-registrar-pago:hover:not(:disabled),
+.mat-btn-primary:hover:not(:disabled),
+.res-btn-primary:hover:not(:disabled),
+.trb-btn-primary:hover:not(:disabled),
+.pe-btn-primary:hover:not(:disabled),
+.pe2-btn-primary:hover:not(:disabled),
+.pe-btn-pagar:hover:not(:disabled),
+.pe-btn-confirm:hover:not(:disabled) {
+    background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 18px rgba(37, 99, 235, 0.36) !important;
+    transform: translateY(-1px) !important;
+}
+
+.btn-nuevo-cliente:active:not(:disabled),
+#btn-nuevo-empleado:active:not(:disabled),
+.btn-guardar-cliente:active:not(:disabled),
+.btn-confirmar-pago:active:not(:disabled),
+.btn-registrar-pago:active:not(:disabled),
+.mat-btn-primary:active:not(:disabled),
+.res-btn-primary:active:not(:disabled),
+.trb-btn-primary:active:not(:disabled),
+.pe-btn-primary:active:not(:disabled),
+.pe2-btn-primary:active:not(:disabled),
+.pe-btn-pagar:active:not(:disabled),
+.pe-btn-confirm:active:not(:disabled) {
+    transform: translateY(0) scale(0.98) !important;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(37, 99, 235, 0.22) !important;
+}
+
+/* Dark mode: brillo azul más luminoso */
+html[data-theme="dark"] .btn-nuevo-cliente,
+html[data-theme="dark"] #btn-nuevo-empleado,
+html[data-theme="dark"] .btn-guardar-cliente,
+html[data-theme="dark"] .btn-confirmar-pago,
+html[data-theme="dark"] .btn-registrar-pago,
+html[data-theme="dark"] .mat-btn-primary,
+html[data-theme="dark"] .res-btn-primary,
+html[data-theme="dark"] .trb-btn-primary,
+html[data-theme="dark"] .pe-btn-primary,
+html[data-theme="dark"] .pe2-btn-primary,
+html[data-theme="dark"] .pe-btn-pagar,
+html[data-theme="dark"] .pe-btn-confirm {
+    background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%) !important;
+    border-color: rgba(96, 165, 250, 0.45) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 16px rgba(37, 99, 235, 0.35) !important;
+}
+
+html[data-theme="dark"] .btn-nuevo-cliente:hover:not(:disabled),
+html[data-theme="dark"] #btn-nuevo-empleado:hover:not(:disabled),
+html[data-theme="dark"] .btn-guardar-cliente:hover:not(:disabled),
+html[data-theme="dark"] .btn-confirmar-pago:hover:not(:disabled),
+html[data-theme="dark"] .btn-registrar-pago:hover:not(:disabled),
+html[data-theme="dark"] .mat-btn-primary:hover:not(:disabled),
+html[data-theme="dark"] .res-btn-primary:hover:not(:disabled),
+html[data-theme="dark"] .trb-btn-primary:hover:not(:disabled),
+html[data-theme="dark"] .pe-btn-primary:hover:not(:disabled),
+html[data-theme="dark"] .pe2-btn-primary:hover:not(:disabled),
+html[data-theme="dark"] .pe-btn-pagar:hover:not(:disabled),
+html[data-theme="dark"] .pe-btn-confirm:hover:not(:disabled) {
+    background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 22px rgba(59, 130, 246, 0.48) !important;
+}
+
+/* 2. Botones Secundarios / Cancelar / Outline */
+.mat-btn-secondary,
+.res-btn-secondary,
+.trb-btn-secondary,
+.pe-btn-cancel,
+.btn-resumen-pagos,
+.modal-footer-custom .btn-light,
+.modal-footer-custom .btn-outline-secondary,
+.modal-footer-custom .btn-secondary {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.4rem !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    font-size: 0.85rem !important;
+    padding: 0.52rem 1rem !important;
+    background-color: #ffffff !important;
+    color: #334155 !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+    transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease !important;
+    cursor: pointer;
+    line-height: 1.25 !important;
+}
+
+.mat-btn-secondary:hover:not(:disabled),
+.res-btn-secondary:hover:not(:disabled),
+.trb-btn-secondary:hover:not(:disabled),
+.pe-btn-cancel:hover:not(:disabled),
+.btn-resumen-pagos:hover:not(:disabled),
+.modal-footer-custom .btn-light:hover:not(:disabled),
+.modal-footer-custom .btn-outline-secondary:hover:not(:disabled),
+.modal-footer-custom .btn-secondary:hover:not(:disabled) {
+    background-color: #f8fafc !important;
+    border-color: #94a3b8 !important;
+    color: #0f172a !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08) !important;
+}
+
+.mat-btn-secondary:active:not(:disabled),
+.res-btn-secondary:active:not(:disabled),
+.trb-btn-secondary:active:not(:disabled),
+.pe-btn-cancel:active:not(:disabled),
+.btn-resumen-pagos:active:not(:disabled),
+.modal-footer-custom .btn-light:active:not(:disabled),
+.modal-footer-custom .btn-outline-secondary:active:not(:disabled),
+.modal-footer-custom .btn-secondary:active:not(:disabled) {
+    transform: translateY(0) scale(0.98) !important;
+}
+
+/* Dark mode: adiós botones blancos chillones — superficie slate elegante */
+html[data-theme="dark"] .mat-btn-secondary,
+html[data-theme="dark"] .res-btn-secondary,
+html[data-theme="dark"] .trb-btn-secondary,
+html[data-theme="dark"] .pe-btn-cancel,
+html[data-theme="dark"] .btn-resumen-pagos,
+html[data-theme="dark"] .modal-footer-custom .btn-light,
+html[data-theme="dark"] .modal-footer-custom .btn-outline-secondary,
+html[data-theme="dark"] .modal-footer-custom .btn-secondary {
+    background-color: #162338 !important;
+    color: #e2e8f0 !important;
+    border: 1px solid #2a4066 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+}
+
+html[data-theme="dark"] .mat-btn-secondary:hover:not(:disabled),
+html[data-theme="dark"] .res-btn-secondary:hover:not(:disabled),
+html[data-theme="dark"] .trb-btn-secondary:hover:not(:disabled),
+html[data-theme="dark"] .pe-btn-cancel:hover:not(:disabled),
+html[data-theme="dark"] .btn-resumen-pagos:hover:not(:disabled),
+html[data-theme="dark"] .modal-footer-custom .btn-light:hover:not(:disabled),
+html[data-theme="dark"] .modal-footer-custom .btn-outline-secondary:hover:not(:disabled),
+html[data-theme="dark"] .modal-footer-custom .btn-secondary:hover:not(:disabled) {
+    background-color: #1f3150 !important;
+    border-color: #3b82f6 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Botones outline-primary (Actualizar, Ir a...) */
+.btn-outline-primary {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+.btn-outline-primary:hover:not(:disabled) {
+    transform: translateY(-1px) !important;
+}
+
+html[data-theme="dark"] .btn-outline-primary {
+    background-color: rgba(59, 130, 246, 0.12) !important;
+    border-color: rgba(96, 165, 250, 0.4) !important;
+    color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .btn-outline-primary:hover:not(:disabled) {
+    background-color: rgba(59, 130, 246, 0.24) !important;
+    border-color: #60a5fa !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25) !important;
+}
+
+/* 3. Botones de Peligro / Eliminar (Modales de confirmación) */
+.btn-eliminar-confirm,
+.pe2-btn-danger,
+.btn-danger {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%) !important;
+    border: 1px solid rgba(220, 38, 38, 0.85) !important;
+    color: #ffffff !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(220, 38, 38, 0.28) !important;
+    transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.16s ease !important;
+}
+
+.btn-eliminar-confirm:hover:not(:disabled),
+.pe2-btn-danger:hover:not(:disabled),
+.btn-danger:hover:not(:disabled) {
+    background: linear-gradient(180deg, #f87171 0%, #ef4444 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 16px rgba(239, 68, 68, 0.4) !important;
+    transform: translateY(-1px) !important;
+}
+
+/* 4. Botones de acción en tablas (Editar, Eliminar, PDF, Planos, Recibo) */
+.mat-action-btn,
+.res-action-btn,
+.trb-action-btn,
+.pe2-icon-btn,
+.btn-delete,
+.btn-eliminar,
+.mat-btn-icon,
+.res-btn-icon,
+.trb-btn-icon {
+    border-radius: 9px !important;
+    transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+}
+
+.mat-action-btn:hover:not(:disabled),
+.res-action-btn:hover:not(:disabled),
+.trb-action-btn:hover:not(:disabled),
+.pe2-icon-btn:hover:not(:disabled),
+.btn-delete:hover:not(:disabled),
+.btn-eliminar:hover:not(:disabled),
+.mat-btn-icon:hover:not(:disabled),
+.res-btn-icon:hover:not(:disabled),
+.trb-btn-icon:hover:not(:disabled) {
+    transform: translateY(-1px) !important;
+}
+
+/* Botón PDF y Descargar PDF */
+.btn-descargar-pdf,
+.res-action-pdf {
+    border-radius: 9px !important;
+    font-weight: 600 !important;
+    transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+.btn-descargar-pdf:hover:not(:disabled),
+.res-action-pdf:hover:not(:disabled) {
+    transform: translateY(-1px) !important;
+}
+
+/* 5. Botones de paginación */
+.btn-paginador,
+.pe2-page-btn,
+.mat-page-btn,
+.res-page-btn,
+.trb-page-btn,
+.pagination .page-link {
+    border-radius: 9px !important;
+    font-weight: 600 !important;
+    transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+}
+
+/* 6. Botón Salir en topbar */
+.logout-btn {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    padding: 0.42rem 0.85rem !important;
+    transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+}
+
+.logout-btn:hover {
+    transform: translateY(-1px) !important;
+}
+
+/* 7. Pills de filtro rápido en Reservas */
+.res-quick-pill {
+    border-radius: 9px !important;
+    font-weight: 600 !important;
+    transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.res-quick-pill.active {
+    background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%) !important;
+    border-color: rgba(96, 165, 250, 0.45) !important;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.32) !important;
+}
+
+/* 8. Estado deshabilitado uniforme */
+button:disabled {
+    opacity: 0.55 !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+    box-shadow: none !important;
+}

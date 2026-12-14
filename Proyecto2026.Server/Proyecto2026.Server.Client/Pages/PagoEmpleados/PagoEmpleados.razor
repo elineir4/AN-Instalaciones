@@ -24,7 +24,7 @@
                     disabled="@(cargando || listaEmpleados.Count == 0)"
                     @onclick="AbrirModalNuevoPago">
                 <span class="material-symbols-outlined" style="font-size: 19px;">add_card</span>
-                <span>+ Registrar Pago</span>
+                <span>Registrar Pago</span>
             </button>
         </div>
     </div>
@@ -420,18 +420,6 @@
                                placeholder="Ej. Semana 12 - Obra Central..."
                                @bind="observaciones"
                                disabled="@enviandoPago" />
-                    </div>
-
-                    <!-- Checkbox Recibo -->
-                    <div class="pe-recibo-box">
-                        <input id="chkRecibo"
-                               type="checkbox"
-                               class="pe-checkbox"
-                               @bind="generarRecibo"
-                               disabled="@enviandoPago" />
-                        <label class="pe-recibo-label" for="chkRecibo">
-                            Generar recibo provisorio PDF y enviar notificación de pago vía SMS / WhatsApp al operario.
-                        </label>
                     </div>
 
                     <!-- Acciones del Modal -->

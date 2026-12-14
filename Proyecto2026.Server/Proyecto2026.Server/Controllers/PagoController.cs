@@ -147,6 +147,31 @@ public class PagoController : ControllerBase
         return Ok(resultado);
     }
 
+    [HttpGet("cobrados-por-mes")]
+    public async Task<ActionResult> CobradosPorMes([FromQuery] int? anio)
+    {
+        var anioConsulta = anio ?? DateTime.Today.Year;
+        var pagos = await repositorio.Select();
+
+        var pagosDelAnio = pagos
+            .Where(p => p.FechaPago.Year == anioConsulta)
+            .GroupBy(p => p.FechaPago.Month)
+            .ToDictionary(g => g.Key, g => new
+            {
+                Total = g.Sum(p => p.MontoAbonado),
+                Cantidad = g.Count()
+            });
+
+        var resultado = Enumerable.Range(1, 12).Select(mes => new
+        {
+            Mes = mes,
+            Total = pagosDelAnio.TryGetValue(mes, out var datos) ? datos.Total : 0m,
+            Cantidad = pagosDelAnio.TryGetValue(mes, out var datos2) ? datos2.Cantidad : 0
+        }).ToList();
+
+        return Ok(resultado);
+    }
+
     [HttpGet("resumen-trabajos")]
     public async Task<ActionResult<Dictionary<int, decimal>>> ResumenPorTrabajo()
     {
