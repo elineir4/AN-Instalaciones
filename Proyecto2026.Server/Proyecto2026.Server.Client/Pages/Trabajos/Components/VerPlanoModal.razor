@@ -21,7 +21,7 @@
                 </div>
 
                 <div class="d-flex align-items-center gap-2">
-                    @if (viewerCargado && string.IsNullOrEmpty(errorViewer))
+                    @if (viewerCargado && string.IsNullOrEmpty(errorViewer) && viewerMode != "pdf")
                     {
                         <button type="button" class="trb-btn-icon" title="Acercar" @onclick="ZoomIn">
                             <span class="material-symbols-outlined" style="font-size: 19px;">zoom_in</span>
@@ -83,13 +83,21 @@
             <!-- Footer -->
             <div class="trb-modal-footer justify-content-between align-items-center">
                 <span class="text-muted small">
-                    @if (entityCount > 0)
+                    @if (viewerMode == "pdf")
                     {
-                        <span>@entityCount elementos CAD · Arrastrá para mover, rueda del mouse para zoom</span>
+                        <span>Visor PDF · Usá los controles del documento para zoom, páginas o imprimir</span>
+                    }
+                    else if (viewerMode == "image")
+                    {
+                        <span>Imagen · Arrastrá para mover, rueda del mouse o doble clic para zoom</span>
+                    }
+                    else if (entityCount > 0)
+                    {
+                        <span>@entityCount elementos CAD · Arrastrá para mover, rueda del mouse o doble clic para zoom</span>
                     }
                     else
                     {
-                        <span>Formato soportado: .DXF (nativo) y .DWG</span>
+                        <span>Formatos soportados: .DWG, .DXF, .PDF, .JPG y .PNG</span>
                     }
                 </span>
                 <button type="button" class="trb-btn-secondary" @onclick="Cerrar">
@@ -114,6 +122,7 @@
     private bool viewerCargado;
     private string? errorViewer;
     private int entityCount;
+    private string viewerMode = "canvas";
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -140,11 +149,12 @@
         viewerCargado = false;
         errorViewer = null;
         entityCount = 0;
+        viewerMode = "canvas";
         StateHasChanged();
 
         try
         {
-            module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/planoViewer.js");
+            module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/planoViewer.js?v=4");
             var res = await module.InvokeAsync<ViewerInitResult>(
                 "initPlanoViewer",
                 HostId,
@@ -155,6 +165,7 @@
             {
                 viewerCargado = true;
                 entityCount = res.Count;
+                viewerMode = string.IsNullOrWhiteSpace(res.Mode) ? "canvas" : res.Mode;
             }
             else
             {
@@ -224,6 +235,7 @@
     {
         public bool Ok { get; set; }
         public int Count { get; set; }
+        public string? Mode { get; set; }
         public string? Message { get; set; }
     }
 }

@@ -97,6 +97,19 @@
     color: #D97706;
 }
 
+::deep .icono-bg-success {
+    background-color: #DCFCE7;
+    color: #16A34A;
+}
+
+::deep .resumen-card-clickable-success {
+    cursor: pointer;
+}
+
+::deep .resumen-card-clickable-success:hover {
+    border-color: #16A34A !important;
+}
+
 /* Filtros y Búsqueda */
 ::deep .filtros-container {
     background-color: #FFFFFF;

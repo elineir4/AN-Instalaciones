@@ -124,23 +124,23 @@
                         <div class="row g-2">
                             <div class="col-12 col-md-6">
                                 <label class="res-label">Título "No incluye"</label>
-                                <input type="text" class="res-input" @bind="modelo.NoIncluyeTitulo" disabled="@guardando" />
+                                <input type="text" class="res-input" @bind="modelo.NoIncluyeTitulo" placeholder="ej. Este presupuesto no incluye." disabled="@guardando" />
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="res-label">Instalador y teléfono</label>
-                                <input type="text" class="res-input" @bind="modelo.Instalador" disabled="@guardando" />
+                                <input type="text" class="res-input" @bind="modelo.Instalador" placeholder="ej. Instalador: Antonio Neira Te: 3512956666" disabled="@guardando" />
                             </div>
                             <div class="col-12">
                                 <label class="res-label">Ítems que no incluye <span class="text-muted fw-normal">(uno por renglón)</span></label>
-                                <textarea class="res-input" rows="2" @bind="modelo.NoIncluyeTexto" disabled="@guardando"></textarea>
+                                <textarea class="res-input" rows="2" @bind="modelo.NoIncluyeTexto" placeholder="ej. * Materiales" disabled="@guardando"></textarea>
                             </div>
                             <div class="col-12">
                                 <label class="res-label">Nota de validez</label>
-                                <input type="text" class="res-input" @bind="modelo.NotaValidez" disabled="@guardando" />
+                                <input type="text" class="res-input" @bind="modelo.NotaValidez" placeholder="ej. NOTA: Este presupuesto tiene una validez de 30 días." disabled="@guardando" />
                             </div>
                             <div class="col-12">
                                 <label class="res-label">Nota sobre trabajos extras</label>
-                                <textarea class="res-input" rows="2" @bind="modelo.NotaExtras" disabled="@guardando"></textarea>
+                                <textarea class="res-input" rows="2" @bind="modelo.NotaExtras" placeholder="ej. Todo trabajo que se realice que no esté, se considerará extras siendo presupuestado aparte." disabled="@guardando"></textarea>
                             </div>
                         </div>
                     </div>
@@ -238,12 +238,12 @@
     {
         modelo.Secciones.Add(new PresupuestoSeccionDTO
         {
-            Titulo = "Instalación de Artefactos:",
-            Subtitulo = "Se realizarán los siguientes trabajos por vivienda.",
+            Titulo = string.Empty,
+            Subtitulo = string.Empty,
             TrabajosTexto = string.Empty,
-            EtiquetaTotal = "Total, de mano de obra por vivienda",
+            EtiquetaTotal = string.Empty,
             Monto = 0m,
-            NotaActualizacion = "(Este precio será actualizado por el índice del costo de la construcción)"
+            NotaActualizacion = string.Empty
         });
     }
 

@@ -353,37 +353,32 @@ public class ReservaController : ControllerBase
             }
         }
 
-        var culturaAr = new CultureInfo("es-AR");
-        var fechaRef = reserva.FechaInicio > DateTime.MinValue ? reserva.FechaInicio : DateTime.Today;
-        string mesAnio = fechaRef.ToString("MMMM yyyy", culturaAr);
-
         return new PresupuestoReservaDTO
         {
-            LugarFecha = $"Córdoba, {mesAnio}",
-            Titulo = "Presupuesto de instalaciones (colocación de artefactos)",
-            Obra = !string.IsNullOrWhiteSpace(reserva.Descripcion)
-                ? reserva.Descripcion
-                : (reserva.Cliente != null ? $"{reserva.Cliente.Nombre} {reserva.Cliente.Apellido}".Trim() : string.Empty),
+            LugarFecha = string.Empty,
+            Titulo = string.Empty,
+            Obra = string.Empty,
             Ubicacion = string.Empty,
             Secciones = new List<PresupuestoSeccionDTO>
             {
                 new()
                 {
-                    Titulo = "Instalación de Artefactos:",
-                    Subtitulo = "Se realizarán los siguientes trabajos por vivienda.",
-                    TrabajosTexto = "Colocación de inodoros.\nColocación de bidet.\nArmado de duchas.\nInstalación de bachas.",
-                    EtiquetaTotal = "Total, de mano de obra por vivienda",
+                    Titulo = string.Empty,
+                    Subtitulo = string.Empty,
+                    TrabajosTexto = string.Empty,
+                    EtiquetaTotal = string.Empty,
                     Monto = reserva.Monto,
-                    NotaActualizacion = "(Este precio será actualizado por el índice del costo de la construcción)"
+                    NotaActualizacion = string.Empty
                 }
             },
-            NoIncluyeTitulo = "Este presupuesto no incluye.",
-            NoIncluyeTexto = "* Materiales",
-            Instalador = "Instalador: Antonio Neira Te: 3512956666",
-            NotaValidez = "NOTA: Este presupuesto tiene una validez de 30 días.",
-            NotaExtras = "Todo trabajo que se realice que no esté, se considerará extras siendo presupuestado aparte."
+            NoIncluyeTitulo = string.Empty,
+            NoIncluyeTexto = string.Empty,
+            Instalador = string.Empty,
+            NotaValidez = string.Empty,
+            NotaExtras = string.Empty
         };
     }
+    
 
     // DELETE api/Reservas/5
     [HttpDelete("{id:int}")]

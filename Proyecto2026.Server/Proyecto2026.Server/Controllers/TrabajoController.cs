@@ -178,8 +178,9 @@ namespace Proyecto2026.Server.Controllers // Ajusta al namespace de tus Controll
                 return BadRequest("Debe seleccionar un archivo de plano.");
 
             var extension = Path.GetExtension(archivo.FileName).ToLowerInvariant();
-            if (extension != ".dwg" && extension != ".dxf")
-                return BadRequest("Formato no válido. Solo se permiten archivos de AutoCAD (.dwg o .dxf).");
+            var extensionesPermitidas = new[] { ".dwg", ".dxf", ".pdf", ".jpg", ".jpeg", ".png" };
+            if (!extensionesPermitidas.Contains(extension))
+                return BadRequest("Formato no válido. Se permiten archivos .dwg, .dxf, .pdf, .jpg o .png.");
 
             var trabajo = await _repositorio.ObtenerPorIdAsync(id);
             if (trabajo == null)

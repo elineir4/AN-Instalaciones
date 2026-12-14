@@ -41,9 +41,9 @@
         </div>
     </div>
 
-    <!-- Fila de 2 Tarjetas de Resumen -->
+    <!-- Fila de 3 Tarjetas de Resumen -->
     <div class="row g-3 mb-4">
-        <div class="col-12 col-md-6">
+        <div class="col-12 col-md-4">
             <ResumenCard Titulo="Saldo pendiente total"
                          Valor="@(cargando ? "..." : FormatoMonedaHelper.FormatearMoneda(SaldoPendienteTotalGeneral))"
                          Subtitulo="Total adeudado por clientes"
@@ -57,7 +57,7 @@
             </ResumenCard>
         </div>
 
-        <div class="col-12 col-md-6">
+        <div class="col-12 col-md-4">
             <ResumenCard Titulo="Clientes con deuda"
                          Valor="@(cargando ? "..." : TotalClientesConDeuda.ToString())"
                          Subtitulo="Clientes con saldo pendiente mayor a $0"
@@ -68,6 +68,22 @@
                     </svg>
                 </Icono>
             </ResumenCard>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div role="button"
+                 title="Ver clientes sin deuda y descargar sus resúmenes de pagos en PDF"
+                 @onclick="AbrirModalSinDeuda">
+                <ResumenCard Titulo="Clientes sin deuda"
+                             Valor="@(cargando ? "..." : listaClientesSinDeuda.Count.ToString())"
+                             Subtitulo="Al día · Tocá para ver historial y PDF"
+                             Variante="success"
+                             CardClass="resumen-card-clickable-success">
+                    <Icono>
+                        <span class="material-symbols-outlined" style="font-size: 24px;">task_alt</span>
+                    </Icono>
+                </ResumenCard>
+            </div>
         </div>
     </div>
 
@@ -158,6 +174,120 @@
                         OnCerrar="@CerrarModalPago"
                         OnPagoExitoso="@ProcesarPagoExitoso" />
 
+    <!-- Modal de Clientes sin Deuda (historial y descarga PDF) -->
+    @if (modalSinDeudaVisible)
+    {
+        <div class="modal-backdrop-custom fade-in" @onclick="CerrarModalSinDeuda"></div>
+        <div class="modal-dialog-custom" role="dialog" aria-modal="true" aria-labelledby="tituloClientesSinDeuda">
+            <div class="modal-content-custom resumen-pagos-modal-card shadow-lg">
+                <div class="modal-header-custom d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="modal-title fw-bold text-dark mb-0" id="tituloClientesSinDeuda">
+                            Clientes sin deuda
+                        </h5>
+                        <span class="modal-subtitle text-muted small">
+                            Consultá el historial completo de pagos o descargá el PDF de clientes al día
+                        </span>
+                    </div>
+                    <button type="button" class="btn-close-modal" @onclick="CerrarModalSinDeuda" aria-label="Cerrar">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+
+                <div class="resumen-pagos-kpis px-4 py-3">
+                    <div class="position-relative">
+                        <span class="lupa-icono position-absolute top-50 start-0 translate-middle-y ps-3 text-muted">
+                            <span class="material-symbols-outlined" style="font-size: 18px;">search</span>
+                        </span>
+                        <input type="text"
+                               class="form-control input-busqueda-cliente ps-5"
+                               placeholder="Buscar cliente sin deuda..."
+                               @bind="busquedaSinDeuda"
+                               @bind:event="oninput" />
+                    </div>
+                </div>
+
+                <div class="modal-body-custom resumen-pagos-body-scroll p-0">
+                    @if (ClientesSinDeudaFiltrados.Count == 0)
+                    {
+                        <div class="text-center py-5 px-4 text-muted">
+                            <span class="material-symbols-outlined d-block mb-2" style="font-size: 32px;">task_alt</span>
+                            <div class="fw-semibold text-dark mb-1">
+                                @(string.IsNullOrWhiteSpace(busquedaSinDeuda) ? "No hay clientes sin deuda" : "Sin resultados")
+                            </div>
+                            <div class="small">
+                                @(string.IsNullOrWhiteSpace(busquedaSinDeuda)
+                                    ? "Cuando un cliente termine de pagar su saldo aparecerá aquí."
+                                    : "No se encontró ningún cliente con ese nombre.")
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0 resumen-pagos-table">
+                                <thead>
+                                    <tr>
+                                        <th class="ps-4">CLIENTE</th>
+                                        <th class="text-center">ESTADO</th>
+                                        <th class="text-end pe-4">ACCIONES</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var cli in ClientesSinDeudaFiltrados)
+                                    {
+                                        <tr @key="cli.Id">
+                                            <td class="ps-4 py-3">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="cliente-avatar">@ObtenerIniciales(cli)</div>
+                                                    <div class="fw-semibold text-dark">@cli.NombreCompleto</div>
+                                                </div>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge-pill pill-al-dia">
+                                                    <span class="badge-dot"></span>
+                                                    Al día · $0,00
+                                                </span>
+                                            </td>
+                                            <td class="text-end pe-4">
+                                                <div class="d-inline-flex align-items-center justify-content-end gap-2">
+                                                    <button type="button"
+                                                            class="btn btn-resumen-pagos btn-sm d-inline-flex align-items-center gap-1"
+                                                            title="Ver historial completo de pagos de @cli.NombreCompleto"
+                                                            @onclick="() => VerResumenDesdeSinDeuda(cli)">
+                                                        <span class="material-symbols-outlined" style="font-size: 17px;">receipt_long</span>
+                                                        <span>Resumen</span>
+                                                    </button>
+                                                    <a href="@($"api/pagos/cliente/{cli.Id}/resumen-pdf")"
+                                                       download
+                                                       target="_blank"
+                                                       class="btn btn-descargar-pdf btn-sm d-inline-flex align-items-center gap-1 text-decoration-none"
+                                                       title="Descargar PDF de pagos de @cli.NombreCompleto">
+                                                        <span class="material-symbols-outlined" style="font-size: 17px;">picture_as_pdf</span>
+                                                        <span>PDF</span>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+
+                <div class="modal-footer-custom d-flex justify-content-between align-items-center">
+                    <span class="small text-muted">
+                        @ClientesSinDeudaFiltrados.Count @(ClientesSinDeudaFiltrados.Count == 1 ? "cliente al día" : "clientes al día")
+                    </span>
+                    <button type="button" class="btn btn-guardar-cliente" @onclick="CerrarModalSinDeuda">
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
     <!-- Modal de Resumen de Pagos y Descarga PDF -->
     <ResumenPagosModal Visible="@modalResumenVisible"
                        Cliente="@clienteResumenSeleccionado"
@@ -173,8 +303,12 @@
 
 @code {
     private List<ClienteSaldoItem> listaClientes = new();
+    private List<ClienteSaldoItem> listaClientesSinDeuda = new();
     private bool cargando = true;
     private string? errorCarga;
+
+    private bool modalSinDeudaVisible = false;
+    private string busquedaSinDeuda = "";
 
     private string terminoBusqueda = "";
     private string terminoBusquedaDebounced = "";
@@ -215,6 +349,22 @@
                 var nombreCompletoNormalizado = FormatoMonedaHelper.RemoverTildes(c.NombreCompleto);
                 return nombreCompletoNormalizado.Contains(queryNormalizado, StringComparison.OrdinalIgnoreCase);
             }).ToList();
+        }
+    }
+
+    // Clientes sin deuda filtrados por búsqueda del modal
+    private List<ClienteSaldoItem> ClientesSinDeudaFiltrados
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(busquedaSinDeuda))
+                return listaClientesSinDeuda;
+
+            var q = FormatoMonedaHelper.RemoverTildes(busquedaSinDeuda.Trim());
+            return listaClientesSinDeuda
+                .Where(c => FormatoMonedaHelper.RemoverTildes(c.NombreCompleto)
+                    .Contains(q, StringComparison.OrdinalIgnoreCase))
+                .ToList();
         }
     }
 
@@ -277,6 +427,16 @@
                 {
                     paginaActual = 1;
                 }
+            }
+
+            // Cargar también los clientes sin deuda (SaldoPendiente <= 0)
+            var respTodos = await Http.GetAsync<List<ClienteSaldoItem>>("api/clientes/obtenerclientes");
+            if (!respTodos.Error && respTodos.Dato != null)
+            {
+                listaClientesSinDeuda = respTodos.Dato
+                    .Where(c => c.SaldoPendiente <= 0)
+                    .OrderBy(c => c.NombreCompleto)
+                    .ToList();
             }
         }
         catch (Exception ex)
@@ -346,6 +506,31 @@
     {
         modalResumenVisible = false;
         clienteResumenSeleccionado = null;
+    }
+
+    private void AbrirModalSinDeuda()
+    {
+        busquedaSinDeuda = "";
+        modalSinDeudaVisible = true;
+    }
+
+    private void CerrarModalSinDeuda()
+    {
+        modalSinDeudaVisible = false;
+    }
+
+    private void VerResumenDesdeSinDeuda(ClienteSaldoItem cliente)
+    {
+        modalSinDeudaVisible = false;
+        AbrirModalResumen(cliente);
+    }
+
+    private static string ObtenerIniciales(ClienteSaldoItem c)
+    {
+        var p1 = !string.IsNullOrWhiteSpace(c.Nombre) ? c.Nombre[0].ToString().ToUpper() : "";
+        var p2 = !string.IsNullOrWhiteSpace(c.Apellido) ? c.Apellido[0].ToString().ToUpper() : "";
+        var ini = $"{p1}{p2}";
+        return string.IsNullOrEmpty(ini) ? "CL" : ini;
     }
 
     private async Task ProcesarPagoExitoso((ClienteSaldoItem Cliente, decimal Monto, string MedioPago) info)

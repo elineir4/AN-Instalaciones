@@ -152,11 +152,11 @@
                     <!-- Plano AutoCAD opcional -->
                     <div class="col-12">
                         <label class="trb-label">
-                            Plano AutoCAD (.DWG / .DXF) <span class="text-muted fw-normal">(opcional)</span>
+                            Plano (.DWG / .DXF / .PDF / .JPG / .PNG) <span class="text-muted fw-normal">(opcional)</span>
                         </label>
                         <label for="trbArchivoPlano" class="trb-file-drop w-100 mb-0" style="cursor: pointer;">
                             <InputFile id="trbArchivoPlano"
-                                       accept=".dwg,.dxf"
+                                       accept=".dwg,.dxf,.pdf,.jpg,.jpeg,.png"
                                        OnChange="OnArchivoSeleccionado"
                                        class="d-none"
                                        disabled="@isEnviando" />
@@ -173,13 +173,13 @@
                                 {
                                     <div>
                                         <div class="trb-file-name">Plano actual: @TrabajoEditar.NombreArchivoPlano</div>
-                                        <div class="trb-file-size">Seleccioná otro archivo .dwg o .dxf si querés reemplazarlo</div>
+                                        <div class="trb-file-size">Seleccioná otro archivo (.dwg, .dxf, .pdf, .jpg o .png) si querés reemplazarlo</div>
                                     </div>
                                 }
                                 else
                                 {
                                     <div>
-                                        <div class="trb-file-name">Seleccionar archivo .DWG o .DXF</div>
+                                        <div class="trb-file-name">Seleccionar archivo .DWG, .DXF, .PDF, .JPG o .PNG</div>
                                         <div class="trb-file-size">Tamaño máximo permitido: 100 MB</div>
                                     </div>
                                 }
@@ -357,9 +357,9 @@
             }
 
             var ext = Path.GetExtension(file.Name).ToLowerInvariant();
-            if (ext != ".dwg" && ext != ".dxf")
+            if (ext != ".dwg" && ext != ".dxf" && ext != ".pdf" && ext != ".jpg" && ext != ".jpeg" && ext != ".png")
             {
-                errorArchivo = "Formato no válido. Solo se permiten archivos .dwg o .dxf.";
+                errorArchivo = "Formato no válido. Se permiten archivos .dwg, .dxf, .pdf, .jpg o .png.";
                 archivoPlano = null;
                 return;
             }

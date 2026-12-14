@@ -12,7 +12,7 @@
             <div class="trb-modal-header">
                 <div>
                     <h5 class="trb-modal-title" id="tituloSubirPlano">
-                        @(Trabajo.TienePlano ? "Reemplazar Plano AutoCAD" : "Subir Plano AutoCAD")
+                        @(Trabajo.TienePlano ? "Reemplazar Plano" : "Subir Plano")
                     </h5>
                     <span class="trb-modal-subtitle">@Trabajo.NombreObra</span>
                 </div>
@@ -32,7 +32,7 @@
 
                 <label for="modalPlanoInput" class="trb-file-drop trb-file-drop-lg w-100 mb-0" style="cursor: pointer;">
                     <InputFile id="modalPlanoInput"
-                               accept=".dwg,.dxf"
+                               accept=".dwg,.dxf,.pdf,.jpg,.jpeg,.png"
                                OnChange="OnArchivoSeleccionado"
                                class="d-none"
                                disabled="@isSubiendo" />
@@ -48,7 +48,7 @@
                         else
                         {
                             <div>
-                                <div class="trb-file-name">Hacé clic para elegir un archivo .DWG o .DXF</div>
+                                <div class="trb-file-name">Hacé clic para elegir un archivo .DWG, .DXF, .PDF, .JPG o .PNG</div>
                                 <div class="trb-file-size">Máximo 100 MB · Reemplaza el plano anterior si existe</div>
                             </div>
                         }
@@ -123,9 +123,9 @@
             }
 
             var ext = Path.GetExtension(file.Name).ToLowerInvariant();
-            if (ext != ".dwg" && ext != ".dxf")
+            if (ext != ".dwg" && ext != ".dxf" && ext != ".pdf" && ext != ".jpg" && ext != ".jpeg" && ext != ".png")
             {
-                errorMensaje = "Formato no válido. Solo se permiten archivos AutoCAD (.dwg o .dxf).";
+                errorMensaje = "Formato no válido. Se permiten archivos .dwg, .dxf, .pdf, .jpg o .png.";
                 archivoSeleccionado = null;
                 return;
             }

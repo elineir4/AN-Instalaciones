@@ -10,215 +10,274 @@ public static class PresupuestoReservaPdfBuilder
 
     private const double PageWidth = 595;
     private const double PageHeight = 842;
-    private const double MarginLeft = 62;
-    private const double MarginRight = 533;
-    private const double TopStart = 768;
+    private const double MarginLeft = 40;
+    private const double MarginRight = 555;
+    private const double ContentWidth = MarginRight - MarginLeft;
+    private const double TopAfterHeader = 738;
     private const double BottomLimit = 64;
 
     public static byte[] Generar(PresupuestoReservaDTO dto)
     {
+        var secciones = dto.Secciones ?? new List<PresupuestoSeccionDTO>();
+        decimal totalGeneral = secciones.Sum(s => s.Monto);
         var paginas = new List<StringBuilder>();
+
         var sb = NuevaPagina(paginas);
-        double y = TopStart;
+        double y = TopAfterHeader;
 
         void AsegurarEspacio(double alturaNecesaria)
         {
             if (y - alturaNecesaria < BottomLimit)
             {
                 sb = NuevaPagina(paginas);
-                y = TopStart;
+                y = TopAfterHeader;
             }
         }
 
-        // Lugar y fecha arriba a la derecha (ej. "Córdoba, febrero 2026")
-        if (!string.IsNullOrWhiteSpace(dto.LugarFecha))
+        // Tarjeta superior (Obra / Ubicación / Total Presupuestado) - igual a Saldos Pendientes
+        double cardHeight = 76;
+        double cardBottom = y - cardHeight;
+        RectFillStroke(sb, MarginLeft, cardBottom, ContentWidth, cardHeight,
+            0.969, 0.976, 0.988, 0.886, 0.910, 0.941);
+
+        Text(sb, "F1", 8.5, MarginLeft + 14, cardBottom + 56, "OBRA / PRESUPUESTO", 0.392, 0.455, 0.545);
+        string obraTexto = !string.IsNullOrWhiteSpace(dto.Obra) ? dto.Obra.Trim() : "Presupuesto de obra";
+        Text(sb, "F2", 13.5, MarginLeft + 14, cardBottom + 38, Truncar(obraTexto, 38), 0.059, 0.145, 0.216);
+
+        string subtituloCard = !string.IsNullOrWhiteSpace(dto.Ubicacion)
+            ? $"Ubicación: {dto.Ubicacion.Trim()}"
+            : (!string.IsNullOrWhiteSpace(dto.Titulo) ? dto.Titulo.Trim() : "Sanitarias y Gas Natural");
+        Text(sb, "F1", 8.5, MarginLeft + 14, cardBottom + 22, Truncar(subtituloCard, 56), 0.392, 0.455, 0.545);
+
+        if (!string.IsNullOrWhiteSpace(dto.Ubicacion) && !string.IsNullOrWhiteSpace(dto.Titulo))
         {
-            TextRight(sb, "F1", 11, MarginRight, y, dto.LugarFecha.Trim(), bold: false);
-            y -= 18;
+            Text(sb, "F1", 8, MarginLeft + 14, cardBottom + 9, Truncar(dto.Titulo.Trim(), 58), 0.455, 0.514, 0.600);
         }
 
-        // Encabezado del presupuesto (Título, Obra, Ubicación)
-        if (!string.IsNullOrWhiteSpace(dto.Titulo))
-        {
-            foreach (var linea in EnvolverTexto(dto.Titulo.Trim(), 11.5, bold: false, MarginRight - MarginLeft))
-            {
-                AsegurarEspacio(16);
-                Text(sb, "F1", 11.5, MarginLeft, y, linea);
-                y -= 15.5;
-            }
-        }
+        // Separador vertical y Total Presupuestado a la derecha
+        double divX = 388;
+        Line(sb, divX, cardBottom + 10, divX, cardBottom + cardHeight - 10, 0.886, 0.910, 0.941);
 
-        if (!string.IsNullOrWhiteSpace(dto.Obra))
-        {
-            foreach (var linea in EnvolverTexto($"Obra: {dto.Obra.Trim()}", 11.5, bold: false, MarginRight - MarginLeft))
-            {
-                AsegurarEspacio(16);
-                Text(sb, "F1", 11.5, MarginLeft, y, linea);
-                y -= 15.5;
-            }
-        }
+        Text(sb, "F1", 8.5, divX + 14, cardBottom + 56, "TOTAL PRESUPUESTADO", 0.392, 0.455, 0.545);
+        Text(sb, "F2", 14, divX + 14, cardBottom + 36, FormatearMoneda(totalGeneral), 0.086, 0.502, 0.239);
+        Text(sb, "F1", 8.5, divX + 14, cardBottom + 18,
+            secciones.Count == 1 ? "1 rubro presupuestado" : $"{secciones.Count} rubros presupuestados",
+            0.392, 0.455, 0.545);
 
-        if (!string.IsNullOrWhiteSpace(dto.Ubicacion))
-        {
-            foreach (var linea in EnvolverTexto($"Ubicación: {dto.Ubicacion.Trim()}", 11.5, bold: false, MarginRight - MarginLeft))
-            {
-                AsegurarEspacio(16);
-                Text(sb, "F1", 11.5, MarginLeft, y, linea);
-                y -= 15.5;
-            }
-        }
+        y = cardBottom - 22;
 
-        y -= 14;
-
-        // Secciones / rubros del presupuesto
-        var secciones = dto.Secciones ?? new List<PresupuestoSeccionDTO>();
+        // Secciones de trabajos
         foreach (var sec in secciones)
         {
-            AsegurarEspacio(75);
+            AsegurarEspacio(88);
 
-            // Título de sección en negrita y subrayado
-            if (!string.IsNullOrWhiteSpace(sec.Titulo))
+            // Cabecera de sección estilo tabla de Saldos Pendientes
+            double headerH = 26;
+            double headerY = y - headerH;
+            RectFill(sb, MarginLeft, headerY, ContentWidth, headerH, 0.929, 0.953, 0.976);
+            Line(sb, MarginLeft, headerY, MarginRight, headerY, 0.820, 0.855, 0.902);
+
+            string tituloSec = !string.IsNullOrWhiteSpace(sec.Titulo) ? sec.Titulo.Trim() : "Detalle de trabajos";
+            Text(sb, "F2", 10, MarginLeft + 10, headerY + 9, Truncar(tituloSec, 52), 0.059, 0.145, 0.216);
+
+            if (sec.Monto > 0)
             {
-                string tituloSec = sec.Titulo.Trim();
-                Text(sb, "F2", 11.5, MarginLeft, y, tituloSec);
-                double anchoTitulo = EstimarAnchoTexto(tituloSec, 11.5, bold: true);
-                Line(sb, MarginLeft, y - 2, Math.Min(MarginRight, MarginLeft + anchoTitulo), y - 2);
-                y -= 16;
+                TextRight(sb, "F2", 10, MarginRight - 10, headerY + 9, FormatearMoneda(sec.Monto), 0.059, 0.145, 0.216, bold: true);
             }
 
-            // Subtítulo indentado en negrita
+            y = headerY;
+
+            // Subtítulo opcional de la sección
             if (!string.IsNullOrWhiteSpace(sec.Subtitulo))
             {
-                double xSub = MarginLeft + 68;
-                foreach (var linea in EnvolverTexto(sec.Subtitulo.Trim(), 11, bold: true, MarginRight - xSub))
+                var lineasSub = EnvolverTexto(sec.Subtitulo.Trim(), 8.5, bold: true, ContentWidth - 24);
+                double subH = lineasSub.Count * 12 + 10;
+                AsegurarEspacio(subH);
+                double subY = y - subH;
+                RectFill(sb, MarginLeft, subY, ContentWidth, subH, 0.976, 0.984, 0.992);
+                Line(sb, MarginLeft, subY, MarginRight, subY, 0.910, 0.929, 0.953);
+
+                double ty = y - 14;
+                foreach (var l in lineasSub)
                 {
-                    AsegurarEspacio(16);
-                    Text(sb, "F2", 11, xSub, y, linea);
-                    y -= 15;
+                    Text(sb, "F2", 8.5, MarginLeft + 12, ty, l, 0.278, 0.333, 0.412);
+                    ty -= 12;
                 }
+                y = subY;
             }
 
-            // Líneas de trabajos (una por línea)
-            if (!string.IsNullOrWhiteSpace(sec.TrabajosTexto))
+            // Filas de trabajos incluidos
+            var items = (sec.TrabajosTexto ?? string.Empty)
+                .Replace("\r\n", "\n")
+                .Split('\n')
+                .Select(x => x.Trim())
+                .Where(x => !string.IsNullOrEmpty(x))
+                .ToList();
+
+            for (int i = 0; i < items.Count; i++)
             {
-                double xItem = MarginLeft + 18;
-                var lineasRaw = sec.TrabajosTexto.Replace("\r\n", "\n").Split('\n');
-                foreach (var raw in lineasRaw)
-                {
-                    var item = raw.Trim();
-                    if (string.IsNullOrEmpty(item)) continue;
+                var lineas = EnvolverTexto($"-  {items[i]}", 9.5, bold: false, ContentWidth - 28);
+                double rowH = Math.Max(21, lineas.Count * 13 + 8);
+                AsegurarEspacio(rowH);
+                double rowY = y - rowH;
 
-                    foreach (var linea in EnvolverTexto(item, 11, bold: false, MarginRight - xItem))
-                    {
-                        AsegurarEspacio(15);
-                        Text(sb, "F1", 11, xItem, y, linea);
-                        y -= 14.5;
-                    }
+                if (i % 2 == 1)
+                {
+                    RectFill(sb, MarginLeft, rowY, ContentWidth, rowH, 0.980, 0.988, 0.996);
                 }
+
+                Line(sb, MarginLeft, rowY, MarginRight, rowY, 0.910, 0.929, 0.953);
+
+                double ty = y - 14;
+                foreach (var l in lineas)
+                {
+                    Text(sb, "F1", 9.5, MarginLeft + 14, ty, l, 0.118, 0.161, 0.231);
+                    ty -= 13;
+                }
+                y = rowY;
             }
 
-            y -= 8;
-
-            // Línea de total con puntos suspensivos + monto
+            // Fila de subtotal de la sección
             if (sec.Monto > 0 || !string.IsNullOrWhiteSpace(sec.EtiquetaTotal))
             {
-                AsegurarEspacio(32);
-                string etiqueta = string.IsNullOrWhiteSpace(sec.EtiquetaTotal)
-                    ? "Total, de mano de obra"
-                    : sec.EtiquetaTotal.Trim();
-                string montoTexto = FormatearMontoEnteroODecimal(sec.Monto);
+                AsegurarEspacio(26);
+                double subTotY = y - 24;
+                RectFill(sb, MarginLeft, subTotY, ContentWidth, 24, 0.949, 0.969, 0.988);
+                Line(sb, MarginLeft, subTotY, MarginRight, subTotY, 0.820, 0.855, 0.902);
 
-                double xMonto = MarginRight - EstimarAnchoTexto(montoTexto, 11.5, bold: true);
-                double xInicioPuntos = MarginLeft + EstimarAnchoTexto(etiqueta, 11.5, bold: true) + 4;
-
-                Text(sb, "F2", 11.5, MarginLeft, y, etiqueta);
-
-                if (xMonto - xInicioPuntos > 14)
-                {
-                    double anchoPunto = EstimarAnchoTexto(".", 11.5, bold: true);
-                    int cantPuntos = Math.Max(3, (int)((xMonto - xInicioPuntos - 4) / anchoPunto));
-                    string puntos = new string('.', cantPuntos);
-                    Text(sb, "F2", 11.5, xInicioPuntos, y, puntos);
-                }
-
-                Text(sb, "F2", 11.5, xMonto, y, montoTexto);
-                y -= 15.5;
+                string etiqueta = !string.IsNullOrWhiteSpace(sec.EtiquetaTotal)
+                    ? sec.EtiquetaTotal.Trim()
+                    : "Total de mano de obra";
+                Text(sb, "F2", 9, MarginLeft + 12, subTotY + 8, Truncar(etiqueta, 56), 0.118, 0.161, 0.231);
+                TextRight(sb, "F2", 9.5, MarginRight - 10, subTotY + 8, FormatearMoneda(sec.Monto), 0.086, 0.502, 0.239, bold: true);
+                y = subTotY;
             }
 
             // Nota de actualización
             if (!string.IsNullOrWhiteSpace(sec.NotaActualizacion))
             {
-                foreach (var linea in EnvolverTexto(sec.NotaActualizacion.Trim(), 10.5, bold: true, MarginRight - MarginLeft))
+                var lineasNota = EnvolverTexto(sec.NotaActualizacion.Trim(), 8.5, bold: false, ContentWidth - 16);
+                AsegurarEspacio(lineasNota.Count * 12 + 8);
+                y -= 12;
+                foreach (var l in lineasNota)
                 {
-                    AsegurarEspacio(15);
-                    Text(sb, "F2", 10.5, MarginLeft, y, linea);
-                    y -= 14.5;
+                    Text(sb, "F1", 8.5, MarginLeft + 4, y, l, 0.392, 0.455, 0.545);
+                    y -= 12;
                 }
             }
 
-            y -= 16;
+            y -= 14;
         }
 
-        // Bloque "Este presupuesto no incluye."
-        if (!string.IsNullOrWhiteSpace(dto.NoIncluyeTitulo) || !string.IsNullOrWhiteSpace(dto.NoIncluyeTexto))
+        // Franja de Total General (estilo TOTAL ACUMULADO DE PAGOS)
+        if (secciones.Count > 0)
         {
-            AsegurarEspacio(48);
-            if (!string.IsNullOrWhiteSpace(dto.NoIncluyeTitulo))
-            {
-                Text(sb, "F2", 11, MarginLeft + 10, y, dto.NoIncluyeTitulo.Trim());
-                y -= 18;
-            }
-
-            if (!string.IsNullOrWhiteSpace(dto.NoIncluyeTexto))
-            {
-                foreach (var raw in dto.NoIncluyeTexto.Replace("\r\n", "\n").Split('\n'))
-                {
-                    var item = raw.Trim();
-                    if (string.IsNullOrEmpty(item)) continue;
-                    foreach (var linea in EnvolverTexto(item, 11, bold: false, MarginRight - MarginLeft))
-                    {
-                        AsegurarEspacio(15);
-                        Text(sb, "F1", 11, MarginLeft, y, linea);
-                        y -= 15;
-                    }
-                }
-            }
-
-            y -= 16;
+            AsegurarEspacio(36);
+            double totalY = y - 28;
+            RectFill(sb, MarginLeft, totalY, ContentWidth, 28, 0.941, 0.965, 0.988);
+            Line(sb, MarginLeft, totalY, MarginRight, totalY, 0.780, 0.835, 0.902);
+            Line(sb, MarginLeft, totalY + 28, MarginRight, totalY + 28, 0.780, 0.835, 0.902);
+            Text(sb, "F2", 10, MarginLeft + 12, totalY + 10, "TOTAL GENERAL DEL PRESUPUESTO", 0.059, 0.145, 0.216);
+            TextRight(sb, "F2", 11, MarginRight - 10, totalY + 10, FormatearMoneda(totalGeneral), 0.086, 0.502, 0.239, bold: true);
+            y = totalY - 18;
         }
 
-        // Instalador
+        // Caja final: No incluye + Instalador + Notas
+        var lineasBox = new List<(string Texto, bool Bold, bool Destacado)>();
+
+        if (!string.IsNullOrWhiteSpace(dto.NoIncluyeTitulo))
+            lineasBox.Add((dto.NoIncluyeTitulo.Trim(), true, false));
+
+        if (!string.IsNullOrWhiteSpace(dto.NoIncluyeTexto))
+        {
+            foreach (var raw in dto.NoIncluyeTexto.Replace("\r\n", "\n").Split('\n'))
+            {
+                if (!string.IsNullOrWhiteSpace(raw))
+                {
+                    foreach (var l in EnvolverTexto(raw.Trim(), 9, false, ContentWidth - 28))
+                        lineasBox.Add((l, false, false));
+                }
+            }
+        }
+
         if (!string.IsNullOrWhiteSpace(dto.Instalador))
         {
-            AsegurarEspacio(24);
-            Text(sb, "F1", 11, MarginLeft, y, dto.Instalador.Trim());
-            y -= 24;
+            if (lineasBox.Count > 0) lineasBox.Add(("", false, false));
+            lineasBox.Add((dto.Instalador.Trim(), true, true));
         }
 
-        // Notas finales (validez y extras)
-        if (!string.IsNullOrWhiteSpace(dto.NotaValidez))
+        if (!string.IsNullOrWhiteSpace(dto.NotaValidez) || !string.IsNullOrWhiteSpace(dto.NotaExtras))
         {
-            double xNota = MarginLeft + 26;
-            foreach (var linea in EnvolverTexto(dto.NotaValidez.Trim(), 10.5, bold: true, MarginRight - xNota))
+            if (lineasBox.Count > 0) lineasBox.Add(("", false, false));
+            if (!string.IsNullOrWhiteSpace(dto.NotaValidez))
             {
-                AsegurarEspacio(15);
-                Text(sb, "F2", 10.5, xNota, y, linea);
-                y -= 15;
+                foreach (var l in EnvolverTexto(dto.NotaValidez.Trim(), 8.5, true, ContentWidth - 28))
+                    lineasBox.Add((l, true, false));
+            }
+            if (!string.IsNullOrWhiteSpace(dto.NotaExtras))
+            {
+                foreach (var l in EnvolverTexto(dto.NotaExtras.Trim(), 8.5, false, ContentWidth - 28))
+                    lineasBox.Add((l, false, false));
             }
         }
 
-        if (!string.IsNullOrWhiteSpace(dto.NotaExtras))
+        if (lineasBox.Count > 0)
         {
-            double xExtras = MarginLeft + 16;
-            foreach (var linea in EnvolverTexto(dto.NotaExtras.Trim(), 10.5, bold: true, MarginRight - xExtras))
+            double boxH = lineasBox.Sum(x => string.IsNullOrEmpty(x.Texto) ? 7.0 : 13.5) + 20;
+            AsegurarEspacio(boxH + 6);
+            double boxY = y - boxH;
+            RectFillStroke(sb, MarginLeft, boxY, ContentWidth, boxH,
+                0.969, 0.976, 0.988, 0.886, 0.910, 0.941);
+
+            double ty = y - 16;
+            foreach (var (texto, bold, destacado) in lineasBox)
             {
-                AsegurarEspacio(15);
-                Text(sb, "F2", 10.5, xExtras, y, linea);
-                y -= 15;
+                if (string.IsNullOrEmpty(texto))
+                {
+                    ty -= 7;
+                    continue;
+                }
+
+                if (destacado)
+                    Text(sb, "F2", 9.5, MarginLeft + 14, ty, texto, 0.059, 0.145, 0.216);
+                else if (bold)
+                    Text(sb, "F2", 8.8, MarginLeft + 14, ty, texto, 0.118, 0.161, 0.231);
+                else
+                    Text(sb, "F1", 8.8, MarginLeft + 14, ty, texto, 0.278, 0.333, 0.412);
+
+                ty -= 13.5;
             }
         }
 
-        var streams = paginas.Select(p => Encoding.ASCII.GetBytes(p.ToString())).ToList();
+        // Agregar encabezado azul marino y pie de página a todas las páginas
+        int totalPaginas = paginas.Count;
+        string lugarFecha = !string.IsNullOrWhiteSpace(dto.LugarFecha)
+            ? dto.LugarFecha.Trim()
+            : $"Emitido: {DateTime.Now:dd/MM/yyyy}";
+        string pieObra = !string.IsNullOrWhiteSpace(dto.Obra) ? dto.Obra.Trim() : "Presupuesto";
+
+        var streams = new List<byte[]>(totalPaginas);
+        for (int i = 0; i < totalPaginas; i++)
+        {
+            var headerFooter = new StringBuilder(1024);
+
+            // Encabezado azul marino (#00162D) igual a Saldos Pendientes
+            RectFill(headerFooter, 0, 762, PageWidth, 80, 0.000, 0.086, 0.176);
+            Text(headerFooter, "F2", 18, MarginLeft, 808, "AN INSTALACIONES", 1, 1, 1);
+            Text(headerFooter, "F1", 9.5, MarginLeft, 792, "Sanitarias y Gas Natural  |  Presupuesto de Obra", 0.686, 0.784, 0.929);
+
+            TextRight(headerFooter, "F1", 9, MarginRight, 808, lugarFecha, 0.820, 0.880, 0.960, bold: false);
+            TextRight(headerFooter, "F1", 8.5, MarginRight, 792, $"Página {i + 1} de {totalPaginas}", 0.686, 0.784, 0.929, bold: false);
+
+            // Pie de página
+            Line(headerFooter, MarginLeft, 46, MarginRight, 46, 0.886, 0.910, 0.941);
+            Text(headerFooter, "F1", 8, MarginLeft, 32, "AN Instalaciones - Presupuesto informativo de obra.", 0.455, 0.514, 0.600);
+            TextRight(headerFooter, "F1", 8, MarginRight, 32, $"Obra: {Truncar(pieObra, 36)}", 0.455, 0.514, 0.600, bold: false);
+
+            headerFooter.Append(paginas[i]);
+            streams.Add(Encoding.ASCII.GetBytes(headerFooter.ToString()));
+        }
+
         return EnsamblarDocumentoPdf(streams);
     }
 
@@ -251,10 +310,10 @@ public static class PresupuestoReservaPdfBuilder
         WriteAscii(ms, $"2 0 obj\n<< /Type /Pages /Kids [{kids}] /Count {pageStreams.Count} >>\nendobj\n");
 
         offsets[3] = ms.Position;
-        WriteAscii(ms, "3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>\nendobj\n");
+        WriteAscii(ms, "3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n");
 
         offsets[4] = ms.Position;
-        WriteAscii(ms, "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>\nendobj\n");
+        WriteAscii(ms, "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n");
 
         for (int i = 0; i < pageStreams.Count; i++)
         {
@@ -297,23 +356,36 @@ public static class PresupuestoReservaPdfBuilder
         stream.Write(bytes, 0, bytes.Length);
     }
 
-    private static void Line(StringBuilder sb, double x1, double y1, double x2, double y2)
+    private static void RectFill(StringBuilder sb, double x, double y, double w, double h, double r, double g, double b)
     {
         sb.AppendLine(string.Create(CultureInfo.InvariantCulture,
-            $"q 0 0 0 RG 0.8 w {x1:0.##} {y1:0.##} m {x2:0.##} {y2:0.##} l S Q"));
+            $"q {r:0.###} {g:0.###} {b:0.###} rg {x:0.##} {y:0.##} {w:0.##} {h:0.##} re f Q"));
     }
 
-    private static void Text(StringBuilder sb, string font, double size, double x, double y, string text)
+    private static void RectFillStroke(StringBuilder sb, double x, double y, double w, double h,
+        double fr, double fg, double fb, double sr, double sg, double sbColor)
+    {
+        sb.AppendLine(string.Create(CultureInfo.InvariantCulture,
+            $"q {fr:0.###} {fg:0.###} {fb:0.###} rg {sr:0.###} {sg:0.###} {sbColor:0.###} RG 0.8 w {x:0.##} {y:0.##} {w:0.##} {h:0.##} re B Q"));
+    }
+
+    private static void Line(StringBuilder sb, double x1, double y1, double x2, double y2, double r, double g, double b)
+    {
+        sb.AppendLine(string.Create(CultureInfo.InvariantCulture,
+            $"q {r:0.###} {g:0.###} {b:0.###} RG 0.7 w {x1:0.##} {y1:0.##} m {x2:0.##} {y2:0.##} l S Q"));
+    }
+
+    private static void Text(StringBuilder sb, string font, double size, double x, double y, string text, double r, double g, double b)
     {
         string escaped = EscapePdfString(text);
         sb.AppendLine(string.Create(CultureInfo.InvariantCulture,
-            $"BT /{font} {size:0.##} Tf 0 0 0 rg {x:0.##} {y:0.##} Td ({escaped}) Tj ET"));
+            $"BT /{font} {size:0.##} Tf {r:0.###} {g:0.###} {b:0.###} rg {x:0.##} {y:0.##} Td ({escaped}) Tj ET"));
     }
 
-    private static void TextRight(StringBuilder sb, string font, double size, double rightX, double y, string text, bool bold)
+    private static void TextRight(StringBuilder sb, string font, double size, double rightX, double y, string text, double r, double g, double b, bool bold)
     {
         double approxWidth = EstimarAnchoTexto(text, size, bold);
-        Text(sb, font, size, Math.Max(MarginLeft, rightX - approxWidth), y, text);
+        Text(sb, font, size, Math.Max(MarginLeft, rightX - approxWidth), y, text, r, g, b);
     }
 
     private static List<string> EnvolverTexto(string texto, double fontSize, bool bold, double maxAncho)
@@ -348,13 +420,13 @@ public static class PresupuestoReservaPdfBuilder
 
     private static double EstimarAnchoTexto(string text, double fontSize, bool bold)
     {
-        double factorBase = bold ? 0.50 : 0.46;
+        double factorBase = bold ? 0.56 : 0.52;
         double units = 0;
         foreach (char c in text)
         {
-            if (" il.,:;|!I1'".Contains(c)) units += 0.26;
-            else if ("mwMW@%".Contains(c)) units += 0.78;
-            else if (char.IsUpper(c)) units += 0.60;
+            if (" il.,:;|!I1'".Contains(c)) units += 0.29;
+            else if ("mwMW@%".Contains(c)) units += 0.82;
+            else if (char.IsUpper(c)) units += 0.64;
             else units += factorBase;
         }
         return units * fontSize;
@@ -367,34 +439,26 @@ public static class PresupuestoReservaPdfBuilder
         foreach (char c in input)
         {
             if (c == '(' || c == ')' || c == '\\')
-            {
                 sb.Append('\\').Append(c);
-            }
             else if (c >= 32 && c <= 126)
-            {
                 sb.Append(c);
-            }
             else if (c >= 160 && c <= 255)
-            {
-                string octal = Convert.ToString((int)c, 8).PadLeft(3, '0');
-                sb.Append('\\').Append(octal);
-            }
+                sb.Append('\\').Append(Convert.ToString((int)c, 8).PadLeft(3, '0'));
             else if (c == '–' || c == '—')
-            {
                 sb.Append('-');
-            }
             else
-            {
                 sb.Append(' ');
-            }
         }
         return sb.ToString();
     }
 
-    private static string FormatearMontoEnteroODecimal(decimal monto)
+    private static string Truncar(string texto, int max)
     {
-        if (monto == Math.Truncate(monto))
-            return "$ " + monto.ToString("N0", CulturaAr);
-        return "$ " + monto.ToString("N2", CulturaAr);
+        if (string.IsNullOrWhiteSpace(texto)) return "-";
+        texto = texto.Trim();
+        return texto.Length <= max ? texto : texto[..(max - 3)] + "...";
     }
+
+    private static string FormatearMoneda(decimal monto)
+        => "$ " + monto.ToString("N2", CulturaAr);
 }
