@@ -1,6 +1,7 @@
 @using Proyecto2026.Server.Client.Models
 @using Proyecto2026.Server.Client.Helpers
 @using Proyecto2026.Servicios.ServicioHTTP
+@using Proyecto2026.Shared.DTO
 @inject IHttpService Http
 
 @if (Visible && Cliente != null)
@@ -19,7 +20,7 @@
                         Cliente: <strong class="text-dark">@Cliente.NombreCompleto</strong>
                     </span>
                 </div>
-                <button type="button" class="btn-close-modal" @onclick="Cerrar" aria-label="Cerrar">
+                <button type="button" class="btn-close-modal" @onclick="Cerrar" aria-label="Cerrar" disabled="@procesando">
                     <span class="material-symbols-outlined">close</span>
                 </button>
             </div>
@@ -53,6 +54,90 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Panel inline de edición de pago -->
+            @if (pagoEditando != null)
+            {
+                <div class="px-4 py-3 border-bottom">
+                    <div class="saldo-actual-box p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold small text-dark">Editar pago (@pagoEditando.Obra)</span>
+                            <button type="button" class="btn-close-modal" @onclick="CancelarEdicion" disabled="@procesando" title="Cancelar edición">
+                                <span class="material-symbols-outlined" style="font-size: 18px;">close</span>
+                            </button>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-12 col-sm-4">
+                                <label class="form-label small fw-semibold mb-1">Fecha de cobro</label>
+                                <input type="date"
+                                       class="form-control form-control-sm"
+                                       value="@editFechaTexto"
+                                       @onchange="OnEditFechaChanged"
+                                       disabled="@procesando" />
+                            </div>
+                            <div class="col-12 col-sm-4">
+                                <label class="form-label small fw-semibold mb-1">Monto ($)</label>
+                                <InputMoneda @bind-Value="editMonto" Disabled="@procesando" Placeholder="0" />
+                            </div>
+                            <div class="col-12 col-sm-4">
+                                <label class="form-label small fw-semibold mb-1">Medio de pago</label>
+                                <select class="form-select form-select-sm"
+                                        style="height: 40px;"
+                                        @bind="editMedioPago"
+                                        disabled="@procesando">
+                                    <option value="Efectivo">Efectivo</option>
+                                    <option value="Transferencia Bancaria">Transferencia Bancaria</option>
+                                    <option value="Tarjeta de Débito">Tarjeta de Débito</option>
+                                    <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
+                                    <option value="Cheque">Cheque</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-3">
+                            <button type="button" class="btn btn-light btn-sm" @onclick="CancelarEdicion" disabled="@procesando">
+                                Cancelar
+                            </button>
+                            <button type="button" class="btn btn-guardar-cliente btn-sm" @onclick="GuardarEdicionAsync" disabled="@procesando">
+                                @(procesando ? "Guardando..." : "Guardar cambios")
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Confirmación inline de eliminación -->
+            @if (pagoAEliminar != null)
+            {
+                <div class="px-4 py-3 border-bottom">
+                    <div class="alert-error-custom rounded-3 p-3 d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
+                        <div class="small">
+                            <strong>¿Eliminar el pago de @FormatoMonedaHelper.FormatearMoneda(pagoAEliminar.Monto)</strong>
+                            del @pagoAEliminar.FechaPago.ToString("dd/MM/yyyy")?
+                            El monto se devolverá al saldo pendiente del cliente.
+                        </div>
+                        <div class="d-flex gap-2 flex-shrink-0">
+                            <button type="button" class="btn btn-light btn-sm" @onclick="CancelarEliminacion" disabled="@procesando">
+                                Cancelar
+                            </button>
+                            <button type="button" class="btn btn-danger btn-sm" @onclick="ConfirmarEliminacionAsync" disabled="@procesando">
+                                @(procesando ? "Eliminando..." : "Eliminar")
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Error de acción -->
+            @if (!string.IsNullOrWhiteSpace(errorAccion))
+            {
+                <div class="px-4 pt-3">
+                    <div class="alert-error-custom rounded-3 p-2 px-3 small">
+                        @errorAccion
+                    </div>
+                </div>
+            }
 
             <!-- Tabla de historial -->
             <div class="modal-body-custom resumen-pagos-body-scroll p-0">
@@ -88,13 +173,14 @@
                                     <th class="ps-4">FECHA</th>
                                     <th>OBRA / CONCEPTO</th>
                                     <th>MEDIO</th>
-                                    <th class="text-end pe-4">MONTO</th>
+                                    <th class="text-end">MONTO</th>
+                                    <th class="text-end pe-4">ACCIONES</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach (var item in pagos)
                                 {
-                                    <tr>
+                                    <tr @key="item.Id">
                                         <td class="ps-4 py-3 text-nowrap">
                                             <div class="fw-semibold text-dark">@item.FechaPago.ToString("dd/MM/yyyy")</div>
                                             @if (item.FechaPago.TimeOfDay.TotalSeconds > 0)
@@ -108,8 +194,28 @@
                                         <td>
                                             <span class="badge badge-header-dinamico">@item.MedioPago</span>
                                         </td>
-                                        <td class="text-end pe-4 fw-bold resumen-monto-abonado text-nowrap">
+                                        <td class="text-end fw-bold resumen-monto-abonado text-nowrap">
                                             @FormatoMonedaHelper.FormatearMoneda(item.Monto)
+                                        </td>
+                                        <td class="text-end pe-4 text-nowrap">
+                                            <div class="d-inline-flex align-items-center gap-1">
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-primary p-1 d-inline-flex align-items-center justify-content-center"
+                                                        style="width: 30px; height: 30px;"
+                                                        title="Editar fecha o monto"
+                                                        disabled="@procesando"
+                                                        @onclick="() => IniciarEdicion(item)">
+                                                    <span class="material-symbols-outlined" style="font-size: 16px;">edit</span>
+                                                </button>
+                                                <button type="button"
+                                                        class="btn btn-sm btn-delete p-1 d-inline-flex align-items-center justify-content-center"
+                                                        style="width: 30px; height: 30px;"
+                                                        title="Eliminar pago"
+                                                        disabled="@procesando"
+                                                        @onclick="() => SolicitarEliminacion(item)">
+                                                    <span class="material-symbols-outlined" style="font-size: 16px;">delete</span>
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 }
@@ -129,7 +235,7 @@
                     <span>Descargar PDF</span>
                 </a>
 
-                <button type="button" class="btn btn-guardar-cliente" @onclick="Cerrar">
+                <button type="button" class="btn btn-guardar-cliente" @onclick="Cerrar" disabled="@procesando">
                     Cerrar
                 </button>
             </div>
@@ -141,14 +247,24 @@
     [Parameter] public bool Visible { get; set; }
     [Parameter] public ClienteSaldoItem? Cliente { get; set; }
     [Parameter] public EventCallback OnCerrar { get; set; }
+    [Parameter] public EventCallback<string> OnPagosActualizados { get; set; }
 
     private bool cargando;
+    private bool procesando;
     private string? errorMensaje;
+    private string? errorAccion;
     private int ultimoClienteCargadoId;
     private bool visibleAnterior;
     private decimal totalAbonado;
     private decimal saldoActual;
     private List<PagoHistorialItem> pagos = new();
+
+    private PagoHistorialItem? pagoEditando;
+    private string editFechaTexto = DateTime.Today.ToString("yyyy-MM-dd");
+    private decimal editMonto;
+    private string editMedioPago = "Efectivo";
+
+    private PagoHistorialItem? pagoAEliminar;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -157,11 +273,17 @@
             visibleAnterior = true;
             ultimoClienteCargadoId = Cliente.Id;
             saldoActual = Cliente.SaldoPendiente;
+            pagoEditando = null;
+            pagoAEliminar = null;
+            errorAccion = null;
             await CargarHistorialAsync(Cliente.Id);
         }
         else if (!Visible)
         {
             visibleAnterior = false;
+            pagoEditando = null;
+            pagoAEliminar = null;
+            errorAccion = null;
         }
     }
 
@@ -196,8 +318,126 @@
         }
     }
 
+    private void IniciarEdicion(PagoHistorialItem item)
+    {
+        pagoAEliminar = null;
+        errorAccion = null;
+        pagoEditando = item;
+        editFechaTexto = item.FechaPago.ToString("yyyy-MM-dd");
+        editMonto = item.Monto;
+        editMedioPago = string.IsNullOrWhiteSpace(item.MedioPago) ? "Efectivo" : item.MedioPago;
+    }
+
+    private void CancelarEdicion()
+    {
+        pagoEditando = null;
+        errorAccion = null;
+    }
+
+    private void OnEditFechaChanged(ChangeEventArgs e)
+    {
+        editFechaTexto = e.Value?.ToString() ?? DateTime.Today.ToString("yyyy-MM-dd");
+        errorAccion = null;
+    }
+
+    private async Task GuardarEdicionAsync()
+    {
+        if (Cliente == null || pagoEditando == null || procesando) return;
+
+        errorAccion = null;
+        if (editMonto <= 0)
+        {
+            errorAccion = "El monto debe ser mayor a cero.";
+            return;
+        }
+
+        if (!DateTime.TryParse(editFechaTexto, out var fechaParsed))
+        {
+            errorAccion = "Ingresá una fecha válida.";
+            return;
+        }
+
+        var horaOriginal = pagoEditando.FechaPago.TimeOfDay;
+        var fechaFinal = fechaParsed.Date.Add(horaOriginal);
+
+        procesando = true;
+        try
+        {
+            var dto = new PagoDTO
+            {
+                PagoId = pagoEditando.Id,
+                ClienteId = Cliente.Id,
+                MontoAbonado = editMonto,
+                FechaPago = fechaFinal,
+                MedioPago = editMedioPago
+            };
+
+            var resp = await Http.PutAsync<PagoDTO, object>($"api/pagos/{pagoEditando.Id}", dto);
+            if (resp.Error)
+            {
+                errorAccion = await HttpErrorHelper.ObtenerMensajeError(resp);
+                return;
+            }
+
+            pagoEditando = null;
+            await CargarHistorialAsync(Cliente.Id);
+            await OnPagosActualizados.InvokeAsync("Pago actualizado correctamente. Se recalculó el saldo del cliente.");
+        }
+        catch (Exception ex)
+        {
+            errorAccion = $"Error al actualizar el pago: {ex.Message}";
+        }
+        finally
+        {
+            procesando = false;
+        }
+    }
+
+    private void SolicitarEliminacion(PagoHistorialItem item)
+    {
+        pagoEditando = null;
+        errorAccion = null;
+        pagoAEliminar = item;
+    }
+
+    private void CancelarEliminacion()
+    {
+        pagoAEliminar = null;
+        errorAccion = null;
+    }
+
+    private async Task ConfirmarEliminacionAsync()
+    {
+        if (Cliente == null || pagoAEliminar == null || procesando) return;
+
+        procesando = true;
+        errorAccion = null;
+        try
+        {
+            var resp = await Http.DeleteAsync<object>($"api/pagos/{pagoAEliminar.Id}");
+            if (resp.Error)
+            {
+                errorAccion = await HttpErrorHelper.ObtenerMensajeError(resp);
+                return;
+            }
+
+            pagoAEliminar = null;
+            await CargarHistorialAsync(Cliente.Id);
+            await OnPagosActualizados.InvokeAsync("Pago eliminado. El monto fue devuelto al saldo pendiente del cliente.");
+        }
+        catch (Exception ex)
+        {
+            errorAccion = $"Error al eliminar el pago: {ex.Message}";
+        }
+        finally
+        {
+            procesando = false;
+        }
+    }
+
     private async Task Cerrar()
     {
+        if (procesando) return;
         await OnCerrar.InvokeAsync();
     }
 

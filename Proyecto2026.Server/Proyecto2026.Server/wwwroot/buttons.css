@@ -108,7 +108,9 @@ html[data-theme="dark"] .pe-btn-confirm:hover:not(:disabled) {
 .pe-btn-cancel,
 .btn-resumen-pagos,
 .modal-footer-custom .btn-light,
+.modal-content-custom .btn-light,
 .modal-footer-custom .btn-outline-secondary,
+.modal-content-custom .btn-outline-secondary,
 .modal-footer-custom .btn-secondary {
     display: inline-flex !important;
     align-items: center !important;
@@ -133,7 +135,9 @@ html[data-theme="dark"] .pe-btn-confirm:hover:not(:disabled) {
 .pe-btn-cancel:hover:not(:disabled),
 .btn-resumen-pagos:hover:not(:disabled),
 .modal-footer-custom .btn-light:hover:not(:disabled),
+.modal-content-custom .btn-light:hover:not(:disabled),
 .modal-footer-custom .btn-outline-secondary:hover:not(:disabled),
+.modal-content-custom .btn-outline-secondary:hover:not(:disabled),
 .modal-footer-custom .btn-secondary:hover:not(:disabled) {
     background-color: #f8fafc !important;
     border-color: #94a3b8 !important;
@@ -160,7 +164,9 @@ html[data-theme="dark"] .trb-btn-secondary,
 html[data-theme="dark"] .pe-btn-cancel,
 html[data-theme="dark"] .btn-resumen-pagos,
 html[data-theme="dark"] .modal-footer-custom .btn-light,
+html[data-theme="dark"] .modal-content-custom .btn-light,
 html[data-theme="dark"] .modal-footer-custom .btn-outline-secondary,
+html[data-theme="dark"] .modal-content-custom .btn-outline-secondary,
 html[data-theme="dark"] .modal-footer-custom .btn-secondary {
     background-color: #162338 !important;
     color: #e2e8f0 !important;
@@ -174,7 +180,9 @@ html[data-theme="dark"] .trb-btn-secondary:hover:not(:disabled),
 html[data-theme="dark"] .pe-btn-cancel:hover:not(:disabled),
 html[data-theme="dark"] .btn-resumen-pagos:hover:not(:disabled),
 html[data-theme="dark"] .modal-footer-custom .btn-light:hover:not(:disabled),
+html[data-theme="dark"] .modal-content-custom .btn-light:hover:not(:disabled),
 html[data-theme="dark"] .modal-footer-custom .btn-outline-secondary:hover:not(:disabled),
+html[data-theme="dark"] .modal-content-custom .btn-outline-secondary:hover:not(:disabled),
 html[data-theme="dark"] .modal-footer-custom .btn-secondary:hover:not(:disabled) {
     background-color: #1f3150 !important;
     border-color: #3b82f6 !important;

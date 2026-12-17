@@ -118,7 +118,6 @@
                                value="@fechaPagoTexto"
                                @onchange="OnFechaPagoChanged"
                                disabled="@isEnviando" />
-                        <div class="form-text small text-muted">Por defecto es hoy; podés elegir una fecha anterior si el cliente pagó antes.</div>
                         @if (!string.IsNullOrWhiteSpace(errorFecha))
                         {
                             <div class="text-danger small mt-1">@errorFecha</div>

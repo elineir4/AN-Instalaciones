@@ -291,7 +291,8 @@
     <!-- Modal de Resumen de Pagos y Descarga PDF -->
     <ResumenPagosModal Visible="@modalResumenVisible"
                        Cliente="@clienteResumenSeleccionado"
-                       OnCerrar="@CerrarModalResumen" />
+                       OnCerrar="@CerrarModalResumen"
+                       OnPagosActualizados="@ProcesarCambioEnPagos" />
 
     <!-- Toast Simple de Notificación -->
     <ToastSimple @bind-Visible="@toastVisible"
@@ -531,6 +532,12 @@
         var p2 = !string.IsNullOrWhiteSpace(c.Apellido) ? c.Apellido[0].ToString().ToUpper() : "";
         var ini = $"{p1}{p2}";
         return string.IsNullOrEmpty(ini) ? "CL" : ini;
+    }
+
+    private async Task ProcesarCambioEnPagos(string mensaje)
+    {
+        MostrarToast("Pagos actualizados", mensaje, esError: false);
+        await CargarSaldosPendientes(mostrarSpinner: false);
     }
 
     private async Task ProcesarPagoExitoso((ClienteSaldoItem Cliente, decimal Monto, string MedioPago) info)

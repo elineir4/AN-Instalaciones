@@ -13,11 +13,16 @@ public class PagoController : ControllerBase
 {
     private readonly IPagoRepositorio1 repositorio;
     private readonly ITrabajoRepositorio trabajoRepositorio;
+    private readonly IClienteRepositorio clienteRepositorio;
 
-    public PagoController(IPagoRepositorio1 repositorio, ITrabajoRepositorio trabajoRepositorio)
+    public PagoController(
+        IPagoRepositorio1 repositorio,
+        ITrabajoRepositorio trabajoRepositorio,
+        IClienteRepositorio clienteRepositorio)
     {
         this.repositorio = repositorio;
         this.trabajoRepositorio = trabajoRepositorio;
+        this.clienteRepositorio = clienteRepositorio;
     }
 
     [HttpGet("saldospendientes")]
@@ -300,6 +305,59 @@ public class PagoController : ControllerBase
         return Ok(pagoRegistrado);
     }
 
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult> EditarPago(int id, [FromBody] PagoDTO dto)
+    {
+        var pago = (await repositorio.Select()).FirstOrDefault(p => p.Id == id);
+        if (pago == null)
+            return NotFound("No se encontró el pago indicado.");
 
+        if (dto.MontoAbonado <= 0)
+            return BadRequest("El monto debe ser mayor a cero.");
 
+        var cliente = await repositorio.ObtenerClienteId(pago.ClienteId);
+        if (cliente == null)
+            return NotFound("No se encontró el cliente asociado al pago.");
+
+        var diferencia = dto.MontoAbonado - pago.MontoAbonado;
+        if (diferencia > cliente.SaldoPendiente)
+            return BadRequest("El nuevo monto supera el saldo pendiente del cliente.");
+
+        pago.MontoAbonado = dto.MontoAbonado;
+        if (dto.FechaPago > DateTime.MinValue)
+            pago.FechaPago = dto.FechaPago;
+        if (!string.IsNullOrWhiteSpace(dto.MedioPago))
+            pago.MedioPago = dto.MedioPago.Trim();
+
+        await repositorio.Update(pago);
+
+        if (diferencia != 0)
+        {
+            cliente.SaldoPendiente = Math.Max(0m, cliente.SaldoPendiente - diferencia);
+            await clienteRepositorio.Update(cliente);
+        }
+
+        return Ok(pago);
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<ActionResult> EliminarPago(int id)
+    {
+        var pago = (await repositorio.Select()).FirstOrDefault(p => p.Id == id);
+        if (pago == null)
+            return NotFound("No se encontró el pago indicado.");
+
+        var cliente = await repositorio.ObtenerClienteId(pago.ClienteId);
+        var eliminado = await repositorio.Delete(id);
+        if (!eliminado)
+            return BadRequest("No se pudo eliminar el pago.");
+
+        if (cliente != null && pago.MontoAbonado > 0)
+        {
+            cliente.SaldoPendiente += pago.MontoAbonado;
+            await clienteRepositorio.Update(cliente);
+        }
+
+        return Ok(new { mensaje = "Pago eliminado correctamente." });
+    }
 }
