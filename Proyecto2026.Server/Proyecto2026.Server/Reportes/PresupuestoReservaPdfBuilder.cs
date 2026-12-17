@@ -13,13 +13,39 @@ public static class PresupuestoReservaPdfBuilder
     private const double MarginLeft = 40;
     private const double MarginRight = 555;
     private const double ContentWidth = MarginRight - MarginLeft;
-    private const double TopAfterHeader = 738;
+    private const double TopAfterHeader = 766;
     private const double BottomLimit = 64;
+    private const int LogoWidthPx = 229;
+    private const int LogoHeightPx = 166;
+    private static readonly Lazy<byte[]?> LogoJpegBytes = new(CargarLogoJpeg);
+
+    private static byte[]? CargarLogoJpeg()
+    {
+        try
+        {
+            string[] candidatos =
+            {
+                Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "img", "logo-pdf.jpg"),
+                Path.Combine(AppContext.BaseDirectory, "wwwroot", "img", "logo-pdf.jpg")
+            };
+            foreach (var ruta in candidatos)
+            {
+                if (File.Exists(ruta))
+                    return File.ReadAllBytes(ruta);
+            }
+        }
+        catch { }
+        return null;
+    }
 
     public static byte[] Generar(PresupuestoReservaDTO dto)
     {
         var secciones = dto.Secciones ?? new List<PresupuestoSeccionDTO>();
-        decimal totalGeneral = secciones.Sum(s => s.Monto);
+        var extras = (dto.TrabajosExtra ?? new List<TrabajoExtraPresupuestoDTO>())
+            .Where(e => !string.IsNullOrWhiteSpace(e.Descripcion) || e.Monto > 0)
+            .ToList();
+        decimal totalExtras = extras.Sum(e => e.Monto);
+        decimal totalGeneral = secciones.Sum(s => s.Monto) + totalExtras;
         var paginas = new List<StringBuilder>();
 
         var sb = NuevaPagina(paginas);
@@ -169,7 +195,52 @@ public static class PresupuestoReservaPdfBuilder
             y -= 14;
         }
 
-        // Franja de Total General (estilo TOTAL ACUMULADO DE PAGOS)
+        // Secci�n dedicada de Trabajos Extra (si hay alguno)
+        if (extras.Count > 0)
+        {
+            AsegurarEspacio(70);
+            double extraHeaderH = 26;
+            double extraHeaderY = y - extraHeaderH;
+            RectFill(sb, MarginLeft, extraHeaderY, ContentWidth, extraHeaderH, 0.996, 0.953, 0.780);
+            Line(sb, MarginLeft, extraHeaderY, MarginRight, extraHeaderY, 0.961, 0.620, 0.043);
+            Text(sb, "F2", 10, MarginLeft + 10, extraHeaderY + 9, "TRABAJOS EXTRA", 0.573, 0.251, 0.055);
+            TextRight(sb, "F2", 10, MarginRight - 10, extraHeaderY + 9, FormatearMoneda(totalExtras), 0.573, 0.251, 0.055, bold: true);
+            y = extraHeaderY;
+
+            for (int i = 0; i < extras.Count; i++)
+            {
+                var ex = extras[i];
+                string desc = !string.IsNullOrWhiteSpace(ex.Descripcion) ? ex.Descripcion.Trim() : $"Trabajo extra #{i + 1}";
+                var lineas = EnvolverTexto($"+  {desc}", 9.5, bold: false, ContentWidth - 130);
+                double rowH = Math.Max(22, lineas.Count * 13 + 8);
+                AsegurarEspacio(rowH);
+                double rowY = y - rowH;
+
+                if (i % 2 == 1)
+                    RectFill(sb, MarginLeft, rowY, ContentWidth, rowH, 0.996, 0.988, 0.960);
+
+                Line(sb, MarginLeft, rowY, MarginRight, rowY, 0.910, 0.929, 0.953);
+
+                double ty = y - 14;
+                foreach (var l in lineas)
+                {
+                    Text(sb, "F1", 9.5, MarginLeft + 14, ty, l, 0.118, 0.161, 0.231);
+                    ty -= 13;
+                }
+                TextRight(sb, "F2", 9.5, MarginRight - 10, rowY + (rowH / 2) - 3, FormatearMoneda(ex.Monto), 0.059, 0.145, 0.216, bold: true);
+                y = rowY;
+            }
+
+            AsegurarEspacio(26);
+            double subExtraY = y - 24;
+            RectFill(sb, MarginLeft, subExtraY, ContentWidth, 24, 0.996, 0.973, 0.890);
+            Line(sb, MarginLeft, subExtraY, MarginRight, subExtraY, 0.961, 0.620, 0.043);
+            Text(sb, "F2", 9, MarginLeft + 12, subExtraY + 8, "Subtotal trabajos extra", 0.573, 0.251, 0.055);
+            TextRight(sb, "F2", 9.5, MarginRight - 10, subExtraY + 8, FormatearMoneda(totalExtras), 0.573, 0.251, 0.055, bold: true);
+            y = subExtraY - 14;
+        }
+
+        
         if (secciones.Count > 0)
         {
             AsegurarEspacio(36);
@@ -256,18 +327,26 @@ public static class PresupuestoReservaPdfBuilder
             : $"Emitido: {DateTime.Now:dd/MM/yyyy}";
         string pieObra = !string.IsNullOrWhiteSpace(dto.Obra) ? dto.Obra.Trim() : "Presupuesto";
 
+        var logoBytes = LogoJpegBytes.Value;
+        bool tieneLogo = logoBytes != null && logoBytes.Length > 0;
+        double tituloX = tieneLogo ? MarginLeft + 56 : MarginLeft;
+
         var streams = new List<byte[]>(totalPaginas);
         for (int i = 0; i < totalPaginas; i++)
         {
             var headerFooter = new StringBuilder(1024);
 
-            // Encabezado azul marino (#00162D) igual a Saldos Pendientes
-            RectFill(headerFooter, 0, 762, PageWidth, 80, 0.000, 0.086, 0.176);
-            Text(headerFooter, "F2", 18, MarginLeft, 808, "AN INSTALACIONES", 1, 1, 1);
-            Text(headerFooter, "F1", 9.5, MarginLeft, 792, "Sanitarias y Gas Natural  |  Presupuesto de Obra", 0.686, 0.784, 0.929);
+            // Encabezado azul marino compacto (#00162D) con logo
+            RectFill(headerFooter, 0, 786, PageWidth, 56, 0.000, 0.086, 0.176);
+            if (tieneLogo)
+            {
+                headerFooter.AppendLine("q 48 0 0 35 40 796.5 cm /Im1 Do Q");
+            }
+            Text(headerFooter, "F2", 14, tituloX, 816, "AN INSTALACIONES", 1, 1, 1);
+            Text(headerFooter, "F1", 8.5, tituloX, 801, "Sanitarias y Gas Natural  |  Presupuesto de Obra", 0.686, 0.784, 0.929);
 
-            TextRight(headerFooter, "F1", 9, MarginRight, 808, lugarFecha, 0.820, 0.880, 0.960, bold: false);
-            TextRight(headerFooter, "F1", 8.5, MarginRight, 792, $"Página {i + 1} de {totalPaginas}", 0.686, 0.784, 0.929, bold: false);
+            TextRight(headerFooter, "F1", 8.5, MarginRight, 816, lugarFecha, 0.820, 0.880, 0.960, bold: false);
+            TextRight(headerFooter, "F1", 8, MarginRight, 801, $"Página {i + 1} de {totalPaginas}", 0.686, 0.784, 0.929, bold: false);
 
             // Pie de página
             Line(headerFooter, MarginLeft, 46, MarginRight, 46, 0.886, 0.910, 0.941);
@@ -278,7 +357,7 @@ public static class PresupuestoReservaPdfBuilder
             streams.Add(Encoding.ASCII.GetBytes(headerFooter.ToString()));
         }
 
-        return EnsamblarDocumentoPdf(streams);
+        return EnsamblarDocumentoPdf(streams, logoBytes);
     }
 
     private static StringBuilder NuevaPagina(List<StringBuilder> paginas)
@@ -288,9 +367,11 @@ public static class PresupuestoReservaPdfBuilder
         return sb;
     }
 
-    private static byte[] EnsamblarDocumentoPdf(List<byte[]> pageStreams)
+    private static byte[] EnsamblarDocumentoPdf(List<byte[]> pageStreams, byte[]? logoBytes)
     {
-        int totalObjects = 4 + pageStreams.Count * 2;
+        bool tieneLogo = logoBytes != null && logoBytes.Length > 0;
+        int firstPageObjId = tieneLogo ? 6 : 5;
+        int totalObjects = (tieneLogo ? 5 : 4) + pageStreams.Count * 2;
         var offsets = new long[totalObjects + 1];
 
         using var ms = new MemoryStream();
@@ -303,7 +384,7 @@ public static class PresupuestoReservaPdfBuilder
         for (int i = 0; i < pageStreams.Count; i++)
         {
             if (i > 0) kids.Append(' ');
-            kids.Append($"{5 + i * 2} 0 R");
+            kids.Append($"{firstPageObjId + i * 2} 0 R");
         }
 
         offsets[2] = ms.Position;
@@ -315,9 +396,22 @@ public static class PresupuestoReservaPdfBuilder
         offsets[4] = ms.Position;
         WriteAscii(ms, "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n");
 
+        if (tieneLogo)
+        {
+            offsets[5] = ms.Position;
+            WriteAscii(ms,
+                $"5 0 obj\n" +
+                $"<< /Type /XObject /Subtype /Image /Width {LogoWidthPx} /Height {LogoHeightPx} " +
+                $"/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length {logoBytes!.Length} >>\nstream\n");
+            ms.Write(logoBytes, 0, logoBytes.Length);
+            WriteAscii(ms, "\nendstream\nendobj\n");
+        }
+
+        string xobjResource = tieneLogo ? " /XObject << /Im1 5 0 R >>" : string.Empty;
+
         for (int i = 0; i < pageStreams.Count; i++)
         {
-            int pageObjId = 5 + i * 2;
+            int pageObjId = firstPageObjId + i * 2;
             int contentObjId = pageObjId + 1;
             byte[] streamBytes = pageStreams[i];
 
@@ -325,7 +419,7 @@ public static class PresupuestoReservaPdfBuilder
             WriteAscii(ms,
                 $"{pageObjId} 0 obj\n" +
                 $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {PageWidth} {PageHeight}] " +
-                $"/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> " +
+                $"/Resources << /Font << /F1 3 0 R /F2 4 0 R >>{xobjResource} >> " +
                 $"/Contents {contentObjId} 0 R >>\n" +
                 $"endobj\n");
 

@@ -80,12 +80,11 @@
                         <div class="input-group">
                             <span class="input-group-text bg-light fw-bold text-secondary">$</span>
                             <input id="inputMonto"
-                                   type="number"
-                                   step="0.01"
-                                   min="0.01"
-                                   max="@saldoActual"
+                                   type="text"
+                                   inputmode="decimal"
+                                   autocomplete="off"
                                    class="form-control @(errorMonto != null ? "is-invalid" : "")"
-                                   placeholder="0.00"
+                                   placeholder="0"
                                    value="@montoInputString"
                                    @oninput="OnMontoInputChanged"
                                    disabled="@isEnviando" />
@@ -105,6 +104,24 @@
                                 </svg>
                                 <span>@errorMonto</span>
                             </div>
+                        }
+                    </div>
+
+                    <!-- Fecha de cobro -->
+                    <div class="mb-3">
+                        <label for="inputFechaPago" class="form-label fw-semibold text-dark small mb-1">
+                            Fecha de cobro <span class="text-danger">*</span>
+                        </label>
+                        <input id="inputFechaPago"
+                               type="date"
+                               class="form-control @(errorFecha != null ? "is-invalid" : "")"
+                               value="@fechaPagoTexto"
+                               @onchange="OnFechaPagoChanged"
+                               disabled="@isEnviando" />
+                        <div class="form-text small text-muted">Por defecto es hoy; podés elegir una fecha anterior si el cliente pagó antes.</div>
+                        @if (!string.IsNullOrWhiteSpace(errorFecha))
+                        {
+                            <div class="text-danger small mt-1">@errorFecha</div>
                         }
                     </div>
 
@@ -156,10 +173,7 @@
             </div>
 
             <!-- Footer con Botones -->
-            <div class="modal-footer-custom d-flex justify-content-between align-items-center gap-2 p-3">
-                <button type="button" class="btn btn-outline-secondary btn-sm px-3" @onclick="RellenarRandom" disabled="@(isEnviando || cargandoSaldo)" title="Completar con datos aleatorios de prueba">
-                    Rellenar automáticamente
-                </button>
+            <div class="modal-footer-custom d-flex justify-content-end align-items-center gap-2 p-3">
                 <div class="d-flex gap-2">
                     <button type="button" class="btn btn-light px-3" @onclick="Cerrar" disabled="@isEnviando">
                         Cancelar
@@ -219,8 +233,10 @@
             errorServidor = null;
             errorMonto = null;
             errorMedioPago = null;
+            errorFecha = null;
             montoAbonado = 0m;
             montoInputString = "";
+            fechaPagoTexto = DateTime.Today.ToString("yyyy-MM-dd");
             medioPago = "Efectivo";
             trabajoIdSeleccionado = 0;
             trabajosCliente = new();
@@ -279,7 +295,7 @@
     private void PagarSaldoTotal()
     {
         montoAbonado = saldoActual;
-        montoInputString = saldoActual.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+        montoInputString = MonedaInputHelper.FormatearDecimal(saldoActual);
         errorMonto = null;
         errorServidor = null;
         StateHasChanged();
@@ -287,16 +303,12 @@
 
     private void OnMontoInputChanged(ChangeEventArgs e)
     {
-        montoInputString = e.Value?.ToString() ?? "";
+        montoInputString = MonedaInputHelper.FormatearMientrasEscribe(e.Value?.ToString());
         errorServidor = null;
 
-        if (decimal.TryParse(montoInputString, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+        if (MonedaInputHelper.TryParse(montoInputString, out var parsed))
         {
             montoAbonado = parsed;
-        }
-        else if (decimal.TryParse(montoInputString, out var parsedLocal))
-        {
-            montoAbonado = parsedLocal;
         }
         else
         {
@@ -310,6 +322,16 @@
     private void OnTrabajoChanged(ChangeEventArgs e)
     {
         int.TryParse(e.Value?.ToString(), out trabajoIdSeleccionado);
+        errorServidor = null;
+    }
+
+    private string fechaPagoTexto = DateTime.Today.ToString("yyyy-MM-dd");
+    private string? errorFecha;
+
+    private void OnFechaPagoChanged(ChangeEventArgs e)
+    {
+        fechaPagoTexto = e.Value?.ToString() ?? DateTime.Today.ToString("yyyy-MM-dd");
+        errorFecha = null;
         errorServidor = null;
     }
 
@@ -358,14 +380,24 @@
         if (isEnviando || Cliente == null) return;
 
         errorServidor = null;
+        errorFecha = null;
         bool montoValido = ValidarMonto();
         bool medioValido = ValidarMedioPago();
 
-        if (!montoValido || !medioValido)
+        if (!DateTime.TryParse(fechaPagoTexto, out var fechaParsed))
+        {
+            errorFecha = "Ingresá una fecha de cobro válida.";
+        }
+
+        if (!montoValido || !medioValido || errorFecha != null)
         {
             StateHasChanged();
             return;
         }
+
+        var fechaFinal = fechaParsed.Date == DateTime.Today
+            ? DateTime.Now
+            : fechaParsed.Date.Add(DateTime.Now.TimeOfDay);
 
         isEnviando = true;
         StateHasChanged();
@@ -381,6 +413,7 @@
                 ClienteId = clientePagado.Id,
                 TrabajoId = trabajoIdSeleccionado > 0 ? trabajoIdSeleccionado : null,
                 MontoAbonado = monto,
+                FechaPago = fechaFinal,
                 MedioPago = medio
             };
 

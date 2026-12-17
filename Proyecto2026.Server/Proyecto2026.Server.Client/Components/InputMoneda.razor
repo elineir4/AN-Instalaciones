@@ -1,0 +1,48 @@
+@using Proyecto2026.Server.Client.Helpers
+
+<div class="res-input-group">
+    <span class="res-input-prefix">$</span>
+    <input id="@Id"
+           type="text"
+           inputmode="decimal"
+           autocomplete="off"
+           class="@($"{CssClass} res-input-with-prefix")"
+           placeholder="@Placeholder"
+           value="@textoActual"
+           @oninput="OnInput"
+           disabled="@Disabled" />
+</div>
+
+@code {
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public decimal Value { get; set; }
+    [Parameter] public EventCallback<decimal> ValueChanged { get; set; }
+    [Parameter] public string CssClass { get; set; } = "res-input";
+    [Parameter] public string Placeholder { get; set; } = "0";
+    [Parameter] public bool Disabled { get; set; }
+
+    private string textoActual = string.Empty;
+    private decimal ultimoValorSincronizado = decimal.MinValue;
+
+    protected override void OnParametersSet()
+    {
+        if (Value != ultimoValorSincronizado)
+        {
+            ultimoValorSincronizado = Value;
+            textoActual = Value > 0 ? MonedaInputHelper.FormatearDecimal(Value) : string.Empty;
+        }
+    }
+
+    private async Task OnInput(ChangeEventArgs e)
+    {
+        var formateado = MonedaInputHelper.FormatearMientrasEscribe(e.Value?.ToString());
+        textoActual = formateado;
+
+        decimal parsed = 0m;
+        if (!string.IsNullOrWhiteSpace(formateado))
+            MonedaInputHelper.TryParse(formateado, out parsed);
+
+        ultimoValorSincronizado = parsed;
+        await ValueChanged.InvokeAsync(parsed);
+    }
+}

@@ -118,10 +118,10 @@
                         <div class="res-input-group">
                             <span class="res-input-prefix">$</span>
                             <input id="resMonto"
-                                   type="number"
-                                   step="0.01"
-                                   min="0"
-                                   placeholder="0.00"
+                                   type="text"
+                                   inputmode="decimal"
+                                   autocomplete="off"
+                                   placeholder="0"
                                    class="res-input res-input-with-prefix @(errorMonto != null ? "is-invalid" : "")"
                                    value="@montoTexto"
                                    @oninput="OnMontoInput"
@@ -140,10 +140,7 @@
                 </div>
             </div>
 
-            <div class="res-modal-footer d-flex justify-content-between align-items-center">
-                <button type="button" class="res-btn-secondary" @onclick="RellenarRandom" disabled="@isEnviando" title="Completar con datos aleatorios de prueba">
-                    Rellenar automáticamente
-                </button>
+            <div class="res-modal-footer d-flex justify-content-end align-items-center">
                 <div class="d-flex gap-2">
                     <button type="button" class="res-btn-secondary" @onclick="Cerrar" disabled="@isEnviando">
                         Cancelar
@@ -219,7 +216,7 @@
             horaTexto = ReservaEditar.FechaInicio.ToString("HH:mm");
             estado = string.IsNullOrWhiteSpace(ReservaEditar.Estado) ? "Pendiente" : ReservaEditar.Estado;
             montoTexto = ReservaEditar.Monto > 0
-                ? ReservaEditar.Monto.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
+                ? MonedaInputHelper.FormatearDecimal(ReservaEditar.Monto)
                 : "";
         }
         else
@@ -262,7 +259,7 @@
 
     private void OnMontoInput(ChangeEventArgs e)
     {
-        montoTexto = e.Value?.ToString() ?? string.Empty;
+        montoTexto = MonedaInputHelper.FormatearMientrasEscribe(e.Value?.ToString());
         errorMonto = null;
         errorServidor = null;
     }
@@ -292,7 +289,7 @@
         decimal monto = 0m;
         if (!string.IsNullOrWhiteSpace(montoTexto))
         {
-            if (!decimal.TryParse(montoTexto.Replace(",", "."), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out monto) || monto < 0)
+            if (!MonedaInputHelper.TryParse(montoTexto, out monto) || monto < 0)
                 errorMonto = "Ingresá un monto válido mayor o igual a 0.";
         }
 

@@ -2,6 +2,8 @@
 using Proyecto2026.BD.Datos.Entity;
 using Proyecto2026.Repositorio.Repositorios;
 using Proyecto2026.Shared.DTO;
+using System.Text.Json;
+using Proyecto2026.Server.Reportes;
 
 namespace Proyecto2026.Server.Controllers // Ajusta al namespace de tus Controllers
 {
@@ -13,17 +15,19 @@ namespace Proyecto2026.Server.Controllers // Ajusta al namespace de tus Controll
         private readonly IClienteRepositorio _clienteRepositorio;
         private readonly IPagoRepositorio1 _pagoRepositorio;
         private readonly IWebHostEnvironment _env;
+        private readonly IReservaRepositorio _reservaRepositorio;
 
         public TrabajosController(
             ITrabajoRepositorio repositorio,
             IClienteRepositorio clienteRepositorio,
             IPagoRepositorio1 pagoRepositorio,
-            IWebHostEnvironment env)
+            IWebHostEnvironment env, IReservaRepositorio reservaRepositorio)
         {
             _repositorio = repositorio;
             _clienteRepositorio = clienteRepositorio;
             _pagoRepositorio = pagoRepositorio;
             _env = env;
+            _reservaRepositorio = reservaRepositorio;
         }
 
         // GET: api/trabajos
@@ -301,6 +305,127 @@ namespace Proyecto2026.Server.Controllers // Ajusta al namespace de tus Controll
                 return rutaWwwroot;
 
             return rutaAppData;
+        }
+
+        // GET: api/trabajos/5/presupuesto
+        [HttpGet("{id:int}/presupuesto")]
+        public async Task<ActionResult<PresupuestoReservaDTO>> ObtenerPresupuestoTrabajo(int id)
+        {
+            var trabajo = await _repositorio.ObtenerPorIdAsync(id);
+            if (trabajo == null) return NotFound($"No se encontró el trabajo con ID {id}.");
+
+            Reserva? reserva = trabajo.ReservaId.HasValue
+                ? await _reservaRepositorio.ObtenerPorIdAsync(trabajo.ReservaId.Value)
+                : null;
+
+            return Ok(ObtenerOCrearPresupuestoTrabajo(trabajo, reserva));
+        }
+
+        // PUT: api/trabajos/5/presupuesto
+        [HttpPut("{id:int}/presupuesto")]
+        public async Task<ActionResult<PresupuestoReservaDTO>> GuardarPresupuestoTrabajo(int id, [FromBody] PresupuestoReservaDTO dto)
+        {
+            var trabajo = await _repositorio.ObtenerPorIdAsync(id);
+            if (trabajo == null) return NotFound($"No se encontró el trabajo con ID {id}.");
+
+            dto.Secciones ??= new List<PresupuestoSeccionDTO>();
+            dto.TrabajosExtra ??= new List<TrabajoExtraPresupuestoDTO>();
+
+            var nuevoTotal = dto.Secciones.Sum(s => s.Monto) + dto.TrabajosExtra.Sum(e => e.Monto);
+            var presupuestoAnterior = trabajo.Presupuesto;
+
+            // Guardar JSON en la reserva vinculada (o crear una reserva vinculada oculta si no tenía)
+            Reserva? reserva = trabajo.ReservaId.HasValue
+                ? await _reservaRepositorio.ObtenerPorIdAsync(trabajo.ReservaId.Value)
+                : null;
+
+            if (reserva == null)
+            {
+                reserva = await _reservaRepositorio.Insert(new Reserva
+                {
+                    ClienteId = trabajo.ClienteId,
+                    Descripcion = trabajo.NombreObra,
+                    Fecha = DateTime.Now,
+                    FechaInicio = trabajo.FechaInicio,
+                    Estado = "Completada",
+                    Monto = nuevoTotal,
+                    MontoSumadoAlSaldo = false,
+                    PresupuestoJson = JsonSerializer.Serialize(dto)
+                });
+                trabajo.ReservaId = reserva.Id;
+            }
+            else
+            {
+                reserva.Monto = nuevoTotal;
+                reserva.PresupuestoJson = JsonSerializer.Serialize(dto);
+                await _reservaRepositorio.Update(reserva);
+            }
+
+            trabajo.Presupuesto = nuevoTotal;
+            await _repositorio.Update(trabajo);
+
+            // Actualizar saldo pendiente del cliente por la diferencia (extras agregados o modificados)
+            var diferencia = nuevoTotal - presupuestoAnterior;
+            if (diferencia != 0)
+            {
+                var cliente = await _clienteRepositorio.ObtenerPorIdAsync(trabajo.ClienteId);
+                if (cliente != null)
+                {
+                    cliente.SaldoPendiente = Math.Max(0m, cliente.SaldoPendiente + diferencia);
+                    await _clienteRepositorio.Update(cliente);
+                }
+            }
+
+            return Ok(dto);
+        }
+
+        // GET: api/trabajos/5/presupuesto-pdf
+        [HttpGet("{id:int}/presupuesto-pdf")]
+        public async Task<ActionResult> DescargarPresupuestoTrabajoPdf(int id)
+        {
+            var trabajo = await _repositorio.ObtenerPorIdAsync(id);
+            if (trabajo == null) return NotFound($"No se encontró el trabajo con ID {id}.");
+
+            Reserva? reserva = trabajo.ReservaId.HasValue
+                ? await _reservaRepositorio.ObtenerPorIdAsync(trabajo.ReservaId.Value)
+                : null;
+
+            var presupuesto = ObtenerOCrearPresupuestoTrabajo(trabajo, reserva);
+            byte[] pdfBytes = PresupuestoReservaPdfBuilder.Generar(presupuesto);
+
+            string baseNombre = !string.IsNullOrWhiteSpace(presupuesto.Obra) ? presupuesto.Obra : trabajo.NombreObra;
+            string nombreLimpio = string.Concat(baseNombre.Select(ch => char.IsLetterOrDigit(ch) ? ch : '_')).Trim('_');
+            if (string.IsNullOrWhiteSpace(nombreLimpio)) nombreLimpio = $"Trabajo_{id}";
+
+            return File(pdfBytes, "application/pdf", $"Presupuesto_{nombreLimpio}_{DateTime.Now:yyyyMMdd}.pdf");
+        }
+
+        private static PresupuestoReservaDTO ObtenerOCrearPresupuestoTrabajo(Trabajo trabajo, Reserva? reserva)
+        {
+            if (reserva != null && !string.IsNullOrWhiteSpace(reserva.PresupuestoJson))
+            {
+                try
+                {
+                    var guardado = JsonSerializer.Deserialize<PresupuestoReservaDTO>(reserva.PresupuestoJson);
+                    if (guardado != null)
+                    {
+                        guardado.Secciones ??= new List<PresupuestoSeccionDTO>();
+                        guardado.TrabajosExtra ??= new List<TrabajoExtraPresupuestoDTO>();
+                        return guardado;
+                    }
+                }
+                catch { }
+            }
+
+            return new PresupuestoReservaDTO
+            {
+                Obra = trabajo.NombreObra,
+                Secciones = new List<PresupuestoSeccionDTO>
+                {
+                    new() { Monto = trabajo.Presupuesto }
+                },
+                TrabajosExtra = new List<TrabajoExtraPresupuestoDTO>()
+            };
         }
     }
 }

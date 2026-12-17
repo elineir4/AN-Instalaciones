@@ -60,9 +60,10 @@
                         <div class="res-input-group">
                             <span class="res-input-prefix">$</span>
                             <input id="convPresupuesto"
-                                   type="number"
-                                   step="0.01"
-                                   min="0"
+                                   type="text"
+                                   inputmode="decimal"
+                                   autocomplete="off"
+                                   placeholder="0"
                                    class="res-input res-input-with-prefix @(errorPresupuesto != null ? "is-invalid" : "")"
                                    value="@presupuestoTexto"
                                    @oninput="OnPresupuestoInput"
@@ -136,8 +137,8 @@
                 ? $"Obra Reserva #{Reserva.Id}"
                 : Reserva.Descripcion;
             presupuestoTexto = Reserva.Monto > 0
-                ? Reserva.Monto.ToString("0.##", CultureInfo.InvariantCulture)
-                : "0";
+                ? MonedaInputHelper.FormatearDecimal(Reserva.Monto)
+                : string.Empty;
             fechaInicioTexto = Reserva.FechaInicio.ToString("yyyy-MM-dd");
             errorNombre = null;
             errorPresupuesto = null;
@@ -157,7 +158,7 @@
 
     private void OnPresupuestoInput(ChangeEventArgs e)
     {
-        presupuestoTexto = e.Value?.ToString() ?? string.Empty;
+        presupuestoTexto = MonedaInputHelper.FormatearMientrasEscribe(e.Value?.ToString());
         errorPresupuesto = null;
         errorServidor = null;
     }
@@ -181,7 +182,7 @@
         decimal presupuesto = 0;
         if (!string.IsNullOrWhiteSpace(presupuestoTexto))
         {
-            if (!decimal.TryParse(presupuestoTexto.Replace(",", "."), NumberStyles.Number, CultureInfo.InvariantCulture, out presupuesto) || presupuesto < 0)
+            if (!MonedaInputHelper.TryParse(presupuestoTexto, out presupuesto) || presupuesto < 0)
                 errorPresupuesto = "Ingresá un presupuesto válido mayor o igual a 0.";
         }
 

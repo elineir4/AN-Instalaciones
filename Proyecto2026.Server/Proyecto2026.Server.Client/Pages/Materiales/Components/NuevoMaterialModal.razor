@@ -127,9 +127,10 @@
                         <div class="mat-input-group">
                             <span class="mat-input-prefix">$</span>
                             <input id="matPrecio"
-                                   type="number"
-                                   step="0.01"
-                                   min="0"
+                                   type="text"
+                                   inputmode="decimal"
+                                   autocomplete="off"
+                                   placeholder="0"
                                    class="mat-input mat-input-with-prefix @(errorPrecio != null ? "is-invalid" : "")"
                                    value="@precioTexto"
                                    @oninput="OnPrecioInput"
@@ -168,10 +169,7 @@
                 </div>
             </div>
 
-            <div class="mat-modal-footer d-flex justify-content-between align-items-center">
-                <button type="button" class="mat-btn-secondary" @onclick="RellenarRandom" disabled="@isEnviando" title="Completar con datos aleatorios de prueba">
-                    Rellenar automáticamente
-                </button>
+            <div class="mat-modal-footer d-flex justify-content-end align-items-center">
                 <div class="d-flex gap-2">
                     <button type="button" class="mat-btn-secondary" @onclick="Cerrar" disabled="@isEnviando">
                         Cancelar
@@ -259,7 +257,7 @@
             trabajoIdSeleccionado = MaterialEditar.TrabajoId;
             cantidadTexto = MaterialEditar.Cantidad.ToString("0.##", CultureInfo.InvariantCulture);
             unidadMedida = string.IsNullOrWhiteSpace(MaterialEditar.UnidadMedida) ? "unidades" : MaterialEditar.UnidadMedida;
-            precioTexto = MaterialEditar.PrecioUnitario.ToString("0.##", CultureInfo.InvariantCulture);
+            precioTexto = MonedaInputHelper.FormatearDecimal(MaterialEditar.PrecioUnitario);
             fechaUsoTexto = MaterialEditar.FechaUso.Year > 1
                 ? MaterialEditar.FechaUso.ToString("yyyy-MM-dd")
                 : DateTime.Today.ToString("yyyy-MM-dd");
@@ -270,7 +268,7 @@
             trabajoIdSeleccionado = 0;
             cantidadTexto = "1";
             unidadMedida = "unidades";
-            precioTexto = "0";
+            precioTexto = string.Empty;
             fechaUsoTexto = DateTime.Today.ToString("yyyy-MM-dd");
         }
     }
@@ -305,7 +303,7 @@
 
     private void OnPrecioInput(ChangeEventArgs e)
     {
-        precioTexto = e.Value?.ToString() ?? string.Empty;
+        precioTexto = MonedaInputHelper.FormatearMientrasEscribe(e.Value?.ToString());
         errorPrecio = null;
         errorServidor = null;
     }
@@ -344,7 +342,7 @@
         decimal precio = 0;
         if (!string.IsNullOrWhiteSpace(precioTexto))
         {
-            if (!TryParseDecimal(precioTexto, out precio) || precio < 0)
+            if (!MonedaInputHelper.TryParse(precioTexto, out precio) || precio < 0)
                 errorPrecio = "El precio debe ser mayor o igual a 0.";
         }
 

@@ -110,9 +110,8 @@
                         <div class="input-group">
                             <span class="input-group-text bg-light fw-bold text-secondary">$</span>
                             <input id="nuevoEmpleadoSalario"
-                                   type="number"
-                                   step="1"
-                                   min="0"
+                                   type="text"
+                                   inputmode="decimal"
                                    class="form-control @(errorSalario != null ? "is-invalid" : "")"
                                    placeholder="0"
                                    autocomplete="off"
@@ -129,10 +128,7 @@
             </div>
 
             <!-- Footer con Botones -->
-            <div class="modal-footer-custom d-flex justify-content-between align-items-center gap-2 p-3">
-                <button type="button" class="btn btn-outline-secondary btn-sm px-3" @onclick="RellenarRandom" disabled="@isEnviando" title="Completar con datos aleatorios de prueba">
-                    Rellenar automáticamente
-                </button>
+            <div class="modal-footer-custom d-flex justify-content-end align-items-center gap-2 p-3">
                 <div class="d-flex gap-2">
                     <button type="button" class="btn btn-light px-4" @onclick="Cerrar" disabled="@isEnviando">
                         Cancelar
@@ -238,18 +234,14 @@
 
     private void OnSalarioInput(ChangeEventArgs e)
     {
-        salarioInputString = e.Value?.ToString() ?? "";
+        salarioInputString = MonedaInputHelper.FormatearMientrasEscribe(e.Value?.ToString());
         errorSalario = null;
 
         if (string.IsNullOrWhiteSpace(salarioInputString))
         {
             salario = 0;
         }
-        else if (int.TryParse(salarioInputString, out var parsed))
-        {
-            salario = parsed;
-        }
-        else if (decimal.TryParse(salarioInputString, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var parsedDec))
+        else if (MonedaInputHelper.TryParse(salarioInputString, out var parsedDec))
         {
             salario = (int)Math.Round(parsedDec);
         }

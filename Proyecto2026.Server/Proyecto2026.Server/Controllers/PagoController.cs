@@ -291,7 +291,7 @@ public class PagoController : ControllerBase
             ClienteId = dto.ClienteId,
             TrabajoId = dto.TrabajoId > 0 ? dto.TrabajoId : null,
             MontoAbonado = dto.MontoAbonado,
-            FechaPago = DateTime.Now,
+            FechaPago = dto.FechaPago > DateTime.MinValue ? dto.FechaPago : DateTime.Now,
             MedioPago = dto.MedioPago
         };
 

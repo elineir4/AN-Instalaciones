@@ -310,3 +310,89 @@ button:disabled {
     transform: none !important;
     box-shadow: none !important;
 }
+
+
+/* ==========================================================================
+   9. Inputs de Monto unificados ($ | 55.555) en toda la app (Claro y Oscuro)
+   ========================================================================== */
+.res-input-group,
+.trb-input-group,
+.mat-input-group {
+    display: flex !important;
+    align-items: stretch !important;
+    width: 100%;
+}
+
+.res-input-prefix,
+.trb-input-prefix,
+.mat-input-prefix {
+    height: 40px !important;
+    min-width: 40px !important;
+    padding: 0 0.8rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-weight: 800 !important;
+    font-size: 0.95rem !important;
+    background-color: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    border-right: none !important;
+    border-radius: 8px 0 0 8px !important;
+    color: #334155 !important;
+    flex-shrink: 0;
+}
+
+.res-input-with-prefix,
+.trb-input-with-prefix,
+.mat-input-with-prefix {
+    height: 40px !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    border-radius: 0 8px 8px 0 !important;
+    border: 1px solid #cbd5e1 !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 0.92rem !important;
+    font-weight: 600 !important;
+    padding: 0 0.85rem !important;
+}
+
+.res-input-with-prefix:focus,
+.trb-input-with-prefix:focus,
+.mat-input-with-prefix:focus {
+    outline: none !important;
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18) !important;
+}
+
+/* Dark mode: exacto al diseño $ | 55.555 */
+html[data-theme="dark"] .res-input-prefix,
+html[data-theme="dark"] .trb-input-prefix,
+html[data-theme="dark"] .mat-input-prefix,
+html[data-theme="dark"] .modal-body-custom .input-group-text {
+    background-color: #132036 !important;
+    border-color: #243757 !important;
+    color: #f1f5f9 !important;
+    font-weight: 800 !important;
+}
+
+html[data-theme="dark"] .res-input-with-prefix,
+html[data-theme="dark"] .trb-input-with-prefix,
+html[data-theme="dark"] .mat-input-with-prefix,
+html[data-theme="dark"] #nuevoEmpleadoSalario,
+html[data-theme="dark"] #inputMonto {
+    background-color: #162338 !important;
+    border-color: #243757 !important;
+    color: #f1f5f9 !important;
+    font-weight: 600 !important;
+}
+
+html[data-theme="dark"] .res-input-with-prefix:focus,
+html[data-theme="dark"] .trb-input-with-prefix:focus,
+html[data-theme="dark"] .mat-input-with-prefix:focus,
+html[data-theme="dark"] #nuevoEmpleadoSalario:focus,
+html[data-theme="dark"] #inputMonto:focus {
+    background-color: #1b2b45 !important;
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25) !important;
+}

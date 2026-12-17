@@ -304,10 +304,28 @@ public class ReservaController : ControllerBase
             return NotFound($"No existe la reserva con id {id}.");
 
         dto.Secciones ??= new List<PresupuestoSeccionDTO>();
+        dto.TrabajosExtra ??= new List<TrabajoExtraPresupuestoDTO>();
         reserva.PresupuestoJson = JsonSerializer.Serialize(dto);
-        await repositorio.Update(reserva);
 
+        var nuevoTotal = dto.Secciones.Sum(s => s.Monto) + dto.TrabajosExtra.Sum(e => e.Monto);
+        if (nuevoTotal != reserva.Monto)
+        {
+            var diferencia = nuevoTotal - reserva.Monto;
+            reserva.Monto = nuevoTotal;
+            if (reserva.MontoSumadoAlSaldo && diferencia != 0)
+            {
+                var cliente = await clienteRepositorio.ObtenerPorIdAsync(reserva.ClienteId);
+                if (cliente != null)
+                {
+                    cliente.SaldoPendiente = Math.Max(0m, cliente.SaldoPendiente + diferencia);
+                    await clienteRepositorio.Update(cliente);
+                }
+            }
+        }
+
+        await repositorio.Update(reserva);
         return Ok(dto);
+        
     }
 
     // GET api/Reservas/5/presupuesto-pdf

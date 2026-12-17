@@ -364,12 +364,11 @@
                         <div class="pe-amount-wrapper">
                             <span class="pe-amount-prefix">$</span>
                             <input id="paymentAmount"
-                                   type="number"
-                                   step="100"
-                                   min="1"
-                                   max="@(empleadoSeleccionado.Salario > 0 ? empleadoSeleccionado.Salario : decimal.MaxValue)"
+                                   type="text"
+                                   inputmode="decimal"
+                                   autocomplete="off"
                                    class="pe-amount-input @(ErrorValidacionMonto != null ? "invalid" : "")"
-                                   placeholder="0.00"
+                                   placeholder="0"
                                    value="@montoInputString"
                                    @oninput="OnMontoInput"
                                    disabled="@enviandoPago" />
@@ -423,14 +422,7 @@
                     </div>
 
                     <!-- Acciones del Modal -->
-                    <div class="pe-modal-actions d-flex justify-content-between align-items-center">
-                        <button type="button"
-                                class="pe-btn-cancel"
-                                @onclick="RellenarRandomPago"
-                                disabled="@enviandoPago"
-                                title="Completar con datos aleatorios de prueba">
-                            Rellenar automáticamente
-                        </button>
+                    <div class="pe-modal-actions d-flex justify-content-end align-items-center">
                         <div class="d-flex gap-2">
                             <button type="button"
                                     class="pe-btn-cancel"
@@ -890,7 +882,7 @@
         empleadoSeleccionado = primero;
         trabajoSeleccionadoId = listaTrabajos.FirstOrDefault()?.Id ?? 0;
         montoLiquidar = primero.Salario > 0 ? primero.Salario : 0m;
-        montoInputString = montoLiquidar > 0 ? montoLiquidar.ToString("0", System.Globalization.CultureInfo.InvariantCulture) : "";
+        montoInputString = montoLiquidar > 0 ? MonedaInputHelper.FormatearDecimal(montoLiquidar) : "";
         medioPago = "Efectivo";
         fechaPago = DateTime.Today;
         observaciones = "";
@@ -909,7 +901,7 @@
         empleadoSeleccionado = emp;
         trabajoSeleccionadoId = pago.TrabajoId > 0 ? pago.TrabajoId : 0;
         montoLiquidar = pago.Monto;
-        montoInputString = pago.Monto.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        montoInputString = MonedaInputHelper.FormatearDecimal(pago.Monto);
         medioPago = pago.MedioPago;
         fechaPago = pago.FechaPago.Date;
         observaciones = "";
@@ -929,7 +921,7 @@
                 if (!esEdicion)
                 {
                     montoLiquidar = encontrado.Salario > 0 ? encontrado.Salario : 0m;
-                    montoInputString = montoLiquidar > 0 ? montoLiquidar.ToString("0", System.Globalization.CultureInfo.InvariantCulture) : "";
+                    montoInputString = montoLiquidar > 0 ? MonedaInputHelper.FormatearDecimal(montoLiquidar) : "";
                 }
                 errorModal = null;
             }
@@ -945,22 +937,18 @@
     {
         if (empleadoSeleccionado == null) return;
         montoLiquidar = empleadoSeleccionado.Salario;
-        montoInputString = empleadoSeleccionado.Salario.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+        montoInputString = MonedaInputHelper.FormatearDecimal(empleadoSeleccionado.Salario);
         errorModal = null;
     }
 
     private void OnMontoInput(ChangeEventArgs e)
     {
-        montoInputString = e.Value?.ToString() ?? "";
+        montoInputString = MonedaInputHelper.FormatearMientrasEscribe(e.Value?.ToString());
         errorModal = null;
 
-        if (decimal.TryParse(montoInputString, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+        if (MonedaInputHelper.TryParse(montoInputString, out var parsed))
         {
             montoLiquidar = parsed;
-        }
-        else if (decimal.TryParse(montoInputString, out var parsedLocal))
-        {
-            montoLiquidar = parsedLocal;
         }
         else
         {

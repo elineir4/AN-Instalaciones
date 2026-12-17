@@ -2,6 +2,7 @@
 @using Proyecto2026.Server.Client.Helpers
 @using Proyecto2026.Server.Client.Models
 @using Proyecto2026.Server.Client.Pages.Pagos.Components
+@using Proyecto2026.Server.Client.Pages.Reservas.Components
 @using Proyecto2026.Server.Client.Pages.Trabajos.Components
 @using Proyecto2026.Servicios.ServicioHTTP
 @using Proyecto2026.Shared.DTO
@@ -324,6 +325,12 @@
                                         <div class="trb-actions">
                                             <button type="button"
                                                     class="trb-action-btn"
+                                                    title="Presupuesto PDF y Trabajos Extra"
+                                                    @onclick="() => AbrirModalPresupuesto(trabajo)">
+                                                <span class="material-symbols-outlined" style="font-size: 18px;">request_quote</span>
+                                            </button>
+                                            <button type="button"
+                                                    class="trb-action-btn"
                                                     title="@(trabajo.EstaFinalizado ? "Reabrir trabajo" : "Marcar como finalizado")"
                                                     disabled="@(procesandoId == trabajo.Id)"
                                                     @onclick="() => CambiarEstadoTrabajo(trabajo)">
@@ -379,6 +386,11 @@
 <!-- Modal Ver Plano -->
 <VerPlanoModal @bind-Visible="mostrarModalVerPlano"
                Trabajo="@trabajoParaVer" />
+
+<!-- Modal Presupuesto PDF y Trabajos Extra -->
+<PresupuestoReservaModal @bind-Visible="mostrarModalPresupuesto"
+                         Trabajo="@trabajoParaPresupuesto"
+                         OnPresupuestoGuardado="OnOperacionExitosa" />
 
 <!-- Modal Confirmar Eliminación -->
 @if (mostrarModalEliminar && trabajoAEliminar != null)
@@ -450,6 +462,8 @@
 
     private bool mostrarModalVerPlano;
     private TrabajoItem? trabajoParaVer;
+    private bool mostrarModalPresupuesto;
+    private TrabajoItem? trabajoParaPresupuesto;
 
     private bool mostrarModalEliminar;
     private TrabajoItem? trabajoAEliminar;
@@ -672,6 +686,12 @@
     {
         trabajoParaVer = trabajo;
         mostrarModalVerPlano = true;
+    }
+
+    private void AbrirModalPresupuesto(TrabajoItem trabajo)
+    {
+        trabajoParaPresupuesto = trabajo;
+        mostrarModalPresupuesto = true;
     }
 
     private async Task CambiarEstadoTrabajo(TrabajoItem trabajo)

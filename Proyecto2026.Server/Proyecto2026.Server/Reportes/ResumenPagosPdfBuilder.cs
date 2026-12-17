@@ -14,6 +14,28 @@ public sealed class PagoResumenPdfItem
 public static class ResumenPagosPdfBuilder
 {
     private static readonly CultureInfo CulturaAr = new("es-AR");
+    private const int LogoWidthPx = 229;
+    private const int LogoHeightPx = 166;
+    private static readonly Lazy<byte[]?> LogoJpegBytes = new(CargarLogoJpeg);
+
+    private static byte[]? CargarLogoJpeg()
+    {
+        try
+        {
+            string[] candidatos =
+            {
+                Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "img", "logo-pdf.jpg"),
+                Path.Combine(AppContext.BaseDirectory, "wwwroot", "img", "logo-pdf.jpg")
+            };
+            foreach (var ruta in candidatos)
+            {
+                if (File.Exists(ruta))
+                    return File.ReadAllBytes(ruta);
+            }
+        }
+        catch { }
+        return null;
+    }
 
     public static byte[] Generar(
         string nombreCliente,
@@ -47,6 +69,9 @@ public static class ResumenPagosPdfBuilder
         var fechaEmision = DateTime.Now;
         int totalPaginas = paginas.Count;
 
+        var logoBytes = LogoJpegBytes.Value;
+        bool tieneLogo = logoBytes != null && logoBytes.Length > 0;
+
         var pageStreams = new List<byte[]>(totalPaginas);
         for (int p = 0; p < totalPaginas; p++)
         {
@@ -60,12 +85,13 @@ public static class ResumenPagosPdfBuilder
                 totalPaginas: totalPaginas,
                 esPrimeraPagina: p == 0,
                 esUltimaPagina: p == totalPaginas - 1,
-                fechaEmision: fechaEmision);
+                fechaEmision: fechaEmision,
+                tieneLogo: tieneLogo);
 
             pageStreams.Add(Encoding.ASCII.GetBytes(contenido));
         }
 
-        return EnsamblarDocumentoPdf(pageStreams);
+        return EnsamblarDocumentoPdf(pageStreams, logoBytes);
     }
 
     private static string ConstruirContenidoPagina(
@@ -78,52 +104,58 @@ public static class ResumenPagosPdfBuilder
         int totalPaginas,
         bool esPrimeraPagina,
         bool esUltimaPagina,
-        DateTime fechaEmision)
+        DateTime fechaEmision,
+        bool tieneLogo)
     {
         var sb = new StringBuilder(4096);
 
-        // Encabezado superior azul marino (#00162D)
-        RectFill(sb, 0, 762, 595, 80, 0.000, 0.086, 0.176);
-        Text(sb, "F2", 18, 40, 808, "AN INSTALACIONES", 1, 1, 1);
-        Text(sb, "F1", 9.5, 40, 792, "Sanitarias y Gas Natural  |  Resumen de Pagos por Cliente", 0.686, 0.784, 0.929);
+        // Encabezado superior azul marino compacto (#00162D) con logo
+        RectFill(sb, 0, 786, 595, 56, 0.000, 0.086, 0.176);
+        if (tieneLogo)
+        {
+            sb.AppendLine("q 48 0 0 35 40 796.5 cm /Im1 Do Q");
+        }
+        double tituloX = tieneLogo ? 96 : 40;
+        Text(sb, "F2", 14, tituloX, 816, "AN INSTALACIONES", 1, 1, 1);
+        Text(sb, "F1", 8.5, tituloX, 801, "Sanitarias y Gas Natural  |  Resumen de Pagos por Cliente", 0.686, 0.784, 0.929);
 
         string textoEmision = $"Emitido: {fechaEmision:dd/MM/yyyy HH:mm}";
-        TextRight(sb, "F1", 9, 555, 808, textoEmision, 0.820, 0.880, 0.960, bold: false);
-        TextRight(sb, "F1", 8.5, 555, 792, $"Página {paginaActual} de {totalPaginas}", 0.686, 0.784, 0.929, bold: false);
+        TextRight(sb, "F1", 8.5, 555, 816, textoEmision, 0.820, 0.880, 0.960, bold: false);
+        TextRight(sb, "F1", 8, 555, 801, $"Página {paginaActual} de {totalPaginas}", 0.686, 0.784, 0.929, bold: false);
 
-        double cursorY = 735;
+        double cursorY = 760;
 
         if (esPrimeraPagina)
         {
             // Caja de datos del cliente y 3 indicadores
-            RectFillStroke(sb, 40, 658, 515, 66, 0.969, 0.976, 0.988, 0.886, 0.910, 0.941);
+            RectFillStroke(sb, 40, 684, 515, 66, 0.969, 0.976, 0.988, 0.886, 0.910, 0.941);
 
-            Text(sb, "F1", 8.5, 54, 706, "CLIENTE", 0.392, 0.455, 0.545);
-            Text(sb, "F2", 13.5, 54, 688, Truncar(nombreCliente, 34), 0.059, 0.145, 0.216);
-            Text(sb, "F1", 8.5, 54, 671,
+            Text(sb, "F1", 8.5, 54, 732, "CLIENTE", 0.392, 0.455, 0.545);
+            Text(sb, "F2", 13.5, 54, 714, Truncar(nombreCliente, 34), 0.059, 0.145, 0.216);
+            Text(sb, "F1", 8.5, 54, 697,
                 cantidadPagos == 1 ? "1 pago registrado en el historial" : $"{cantidadPagos} pagos registrados en el historial",
                 0.392, 0.455, 0.545);
 
             // Separadores verticales
-            Line(sb, 275, 668, 275, 714, 0.886, 0.910, 0.941);
-            Line(sb, 415, 668, 415, 714, 0.886, 0.910, 0.941);
+            Line(sb, 275, 694, 275, 740, 0.886, 0.910, 0.941);
+            Line(sb, 415, 694, 415, 740, 0.886, 0.910, 0.941);
 
             // Total abonado
-            Text(sb, "F1", 8.5, 290, 706, "TOTAL ABONADO", 0.392, 0.455, 0.545);
-            Text(sb, "F2", 13, 290, 687, FormatearMoneda(totalAbonado), 0.086, 0.502, 0.239);
+            Text(sb, "F1", 8.5, 290, 732, "TOTAL ABONADO", 0.392, 0.455, 0.545);
+            Text(sb, "F2", 13, 290, 713, FormatearMoneda(totalAbonado), 0.086, 0.502, 0.239);
 
             // Saldo pendiente actual
-            Text(sb, "F1", 8.5, 430, 706, "SALDO PENDIENTE", 0.392, 0.455, 0.545);
+            Text(sb, "F1", 8.5, 430, 732, "SALDO PENDIENTE", 0.392, 0.455, 0.545);
             if (saldoPendiente > 0)
             {
-                Text(sb, "F2", 13, 430, 687, FormatearMoneda(saldoPendiente), 0.800, 0.145, 0.145);
+                Text(sb, "F2", 13, 430, 713, FormatearMoneda(saldoPendiente), 0.800, 0.145, 0.145);
             }
             else
             {
-                Text(sb, "F2", 13, 430, 687, FormatearMoneda(0), 0.086, 0.502, 0.239);
+                Text(sb, "F2", 13, 430, 713, FormatearMoneda(0), 0.086, 0.502, 0.239);
             }
 
-            cursorY = 636;
+            cursorY = 662;
         }
 
         // Encabezado de tabla
@@ -193,17 +225,11 @@ public static class ResumenPagosPdfBuilder
         return sb.ToString();
     }
 
-    private static byte[] EnsamblarDocumentoPdf(List<byte[]> pageStreams)
+    private static byte[] EnsamblarDocumentoPdf(List<byte[]> pageStreams, byte[]? logoBytes)
     {
-        // Objetos:
-        // 1: Catalog
-        // 2: Pages
-        // 3: Font F1 (Helvetica)
-        // 4: Font F2 (Helvetica-Bold)
-        // Por cada página i (0..N-1):
-        //   5 + i*2     : Page
-        //   5 + i*2 + 1 : Contents stream
-        int totalObjects = 4 + pageStreams.Count * 2;
+        bool tieneLogo = logoBytes != null && logoBytes.Length > 0;
+        int firstPageObjId = tieneLogo ? 6 : 5;
+        int totalObjects = (tieneLogo ? 5 : 4) + pageStreams.Count * 2;
         var offsets = new long[totalObjects + 1];
 
         using var ms = new MemoryStream();
@@ -216,7 +242,7 @@ public static class ResumenPagosPdfBuilder
         for (int i = 0; i < pageStreams.Count; i++)
         {
             if (i > 0) kids.Append(' ');
-            kids.Append($"{5 + i * 2} 0 R");
+            kids.Append($"{firstPageObjId + i * 2} 0 R");
         }
 
         offsets[2] = ms.Position;
@@ -228,9 +254,22 @@ public static class ResumenPagosPdfBuilder
         offsets[4] = ms.Position;
         WriteAscii(ms, "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n");
 
+        if (tieneLogo)
+        {
+            offsets[5] = ms.Position;
+            WriteAscii(ms,
+                $"5 0 obj\n" +
+                $"<< /Type /XObject /Subtype /Image /Width {LogoWidthPx} /Height {LogoHeightPx} " +
+                $"/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length {logoBytes!.Length} >>\nstream\n");
+            ms.Write(logoBytes, 0, logoBytes.Length);
+            WriteAscii(ms, "\nendstream\nendobj\n");
+        }
+
+        string xobjResource = tieneLogo ? " /XObject << /Im1 5 0 R >>" : string.Empty;
+
         for (int i = 0; i < pageStreams.Count; i++)
         {
-            int pageObjId = 5 + i * 2;
+            int pageObjId = firstPageObjId + i * 2;
             int contentObjId = pageObjId + 1;
             byte[] streamBytes = pageStreams[i];
 
@@ -238,7 +277,7 @@ public static class ResumenPagosPdfBuilder
             WriteAscii(ms,
                 $"{pageObjId} 0 obj\n" +
                 $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] " +
-                $"/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> " +
+                $"/Resources << /Font << /F1 3 0 R /F2 4 0 R >>{xobjResource} >> " +
                 $"/Contents {contentObjId} 0 R >>\n" +
                 $"endobj\n");
 
